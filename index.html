@@ -1,0 +1,3504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>The Fourth Dimension — A Spatial Study in Five Acts</title>
+  <meta name="description" content="An interactive full-screen cinematic animation exploring the fourth spatial dimension through dimensional extrusion, hyperplane cross-sections, Clifford double rotations, Dalí hypercube unfolding, and regular 4-polytopes." />
+  <meta name="theme-color" content="#07090e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta property="og:title" content="The Fourth Dimension — A Spatial Study in Five Acts" />
+  <meta property="og:description" content="A full-screen interactive cinematic journey into the fourth spatial dimension." />
+  <meta property="og:type" content="website" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-void: #07090e;
+      --bg-deep: #0c1018;
+      --surface-glass: rgba(12, 16, 24, 0.72);
+      --surface-glass-strong: rgba(14, 19, 29, 0.88);
+      --hairline: rgba(243, 239, 230, 0.12);
+      --hairline-hover: rgba(243, 239, 230, 0.26);
+      --ink-primary: #f3efe6;
+      --ink-secondary: rgba(243, 239, 230, 0.68);
+      --ink-muted: rgba(243, 239, 230, 0.44);
+      --ana-gold: #e8b863;
+      --ana-gold-soft: rgba(232, 184, 99, 0.18);
+      --kata-cyan: #5dc9ea;
+      --kata-cyan-soft: rgba(93, 201, 234, 0.18);
+      --ember: #e47858;
+      --font-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-pill: 999px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background-color: var(--bg-void);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #stage:active {
+      cursor: grabbing;
+    }
+
+    /* Cinematic HUD Overlay */
+    .hud {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding:
+        max(22px, env(safe-area-inset-top))
+        max(26px, env(safe-area-inset-right))
+        max(18px, env(safe-area-inset-bottom))
+        max(26px, env(safe-area-inset-left));
+      z-index: 10;
+      transition: opacity 0.45s var(--ease-out);
+    }
+
+    .hud.hud-hidden .hud-fadeable {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+    }
+
+    .hud-fadeable {
+      transition: opacity 0.4s var(--ease-out), transform 0.45s var(--ease-out);
+    }
+
+    /* Top Header Row */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .narrative-block {
+      max-width: 520px;
+      pointer-events: none;
+    }
+
+    .act-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ana-gold);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .act-kicker .sep {
+      color: var(--ink-muted);
+    }
+
+    .act-kicker .sub-tag {
+      color: var(--ink-secondary);
+      letter-spacing: 0.12em;
+    }
+
+    .act-title {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3.2vw, 38px);
+      font-weight: 400;
+      letter-spacing: -0.015em;
+      line-height: 1.12;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+      text-shadow: 0 2px 24px rgba(0, 0, 0, 0.7);
+      transition: opacity 0.35s var(--ease-out), transform 0.35s var(--ease-out);
+    }
+
+    .act-caption {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 460px;
+      text-shadow: 0 1px 16px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.35s var(--ease-out);
+      min-height: 44px;
+    }
+
+    .act-caption strong {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* Top Right Telemetry + Quick Actions */
+    .top-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .utility-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      appearance: none;
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline);
+      color: var(--ink-secondary);
+      height: 34px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-glass-strong);
+      border-color: var(--hairline-hover);
+      color: var(--ink-primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    .icon-btn.active {
+      color: var(--ana-gold);
+      border-color: rgba(232, 184, 99, 0.36);
+      background: rgba(232, 184, 99, 0.1);
+    }
+
+    .icon-btn svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .telemetry-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 210px;
+      pointer-events: none;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      text-align: right;
+    }
+
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.06em;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    /* W-Axis Spectrum Legend */
+    .w-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .w-bar {
+      flex: 1;
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--kata-cyan) 0%, #f3efe6 50%, var(--ana-gold) 100%);
+      opacity: 0.9;
+    }
+
+    .w-label-kata {
+      color: var(--kata-cyan);
+    }
+
+    .w-label-ana {
+      color: var(--ana-gold);
+    }
+
+    /* Contextual Floating Control Dock (above bottom bar) */
+    .bottom-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .context-panel {
+      pointer-events: auto;
+      background: var(--surface-glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      width: min(760px, 100%);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .context-panel.open {
+      display: flex;
+    }
+
+    .panel-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 180px;
+      min-width: 150px;
+    }
+
+    .slider-group label {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      min-width: 48px;
+    }
+
+    .slider-group .val-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-primary);
+      min-width: 44px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 3px;
+      background: rgba(243, 239, 230, 0.16);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      border: 2px solid var(--bg-void);
+      box-shadow: 0 0 0 1px rgba(243, 239, 230, 0.4);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      background: var(--ana-gold);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      border: 2px solid var(--bg-void);
+      cursor: pointer;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      appearance: none;
+      background: rgba(243, 239, 230, 0.05);
+      border: 1px solid var(--hairline);
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      background: rgba(243, 239, 230, 0.1);
+      color: var(--ink-primary);
+      border-color: var(--hairline-hover);
+    }
+
+    .chip.selected {
+      background: rgba(232, 184, 99, 0.15);
+      border-color: rgba(232, 184, 99, 0.48);
+      color: var(--ana-gold);
+    }
+
+    .plane-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px 16px;
+      width: 100%;
+    }
+
+    /* Bottom Cinema Control Bar */
+    .cinema-bar {
+      pointer-events: auto;
+      width: min(860px, 100%);
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--hairline);
+      border-radius: 14px;
+      padding: 8px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .cinema-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .play-btn {
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(243, 239, 230, 0.22);
+      background: rgba(243, 239, 230, 0.08);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .play-btn:hover {
+      background: rgba(243, 239, 230, 0.16);
+      border-color: rgba(243, 239, 230, 0.42);
+    }
+
+    .play-btn svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    .act-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .act-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .act-tab {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .act-tab:hover {
+      color: var(--ink-primary);
+      background: rgba(243, 239, 230, 0.06);
+    }
+
+    .act-tab.active {
+      color: var(--ink-primary);
+      background: rgba(243, 239, 230, 0.11);
+      border-color: rgba(243, 239, 230, 0.2);
+    }
+
+    .act-tab .num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .act-tab.active .num {
+      color: var(--ana-gold);
+    }
+
+    /* Timeline Scrubber */
+    .scrubber-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 2px;
+    }
+
+    .scrubber-track {
+      position: relative;
+      flex: 1;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .scrubber-rail {
+      width: 100%;
+      height: 3px;
+      background: rgba(243, 239, 230, 0.14);
+      border-radius: 2px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--kata-cyan), var(--ink-primary) 55%, var(--ana-gold));
+      border-radius: 2px;
+      transition: width 0.05s linear;
+    }
+
+    .scrubber-thumb {
+      position: absolute;
+      top: 50%;
+      left: 0%;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ink-primary);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 10px rgba(232, 184, 99, 0.7);
+      pointer-events: none;
+    }
+
+    .interaction-hint {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Floating Restore HUD button when hidden */
+    .restore-hud-btn {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .hud-hidden ~ .restore-hud-btn {
+      opacity: 0.78;
+      pointer-events: auto;
+    }
+
+    .hud-hidden ~ .restore-hud-btn:hover {
+      opacity: 1;
+    }
+
+    /* Non-blocking cinematic fullscreen & audio welcome pill */
+    .cinema-entry-pill {
+      pointer-events: auto;
+      appearance: none;
+      background: rgba(14, 19, 29, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(232, 184, 99, 0.34);
+      color: var(--ink-primary);
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.6s var(--ease-out), transform 0.6s var(--ease-out), border-color 0.2s ease;
+    }
+
+    .cinema-entry-pill:hover {
+      border-color: rgba(232, 184, 99, 0.62);
+    }
+
+    .cinema-entry-pill.dismissed {
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      display: none;
+    }
+
+    .cinema-entry-pill svg {
+      width: 14px;
+      height: 14px;
+      color: var(--ana-gold);
+    }
+
+    /* Responsive adjustments for phones & narrow viewports */
+    @media (max-width: 720px) {
+      .hud {
+        padding:
+          max(12px, env(safe-area-inset-top))
+          max(12px, env(safe-area-inset-right))
+          max(10px, env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
+      }
+      .restore-hud-btn {
+        top: max(12px, env(safe-area-inset-top));
+        right: max(12px, env(safe-area-inset-right));
+      }
+      .top-bar {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .top-right {
+        width: 100%;
+        flex-direction: row;
+        justify-content: flex-end;
+        align-items: center;
+        order: -1;
+      }
+      .utility-row {
+        width: 100%;
+        justify-content: flex-end;
+        gap: 6px;
+      }
+      .narrative-block {
+        max-width: 100%;
+      }
+      .act-kicker {
+        font-size: 12px;
+        margin-bottom: 3px;
+      }
+      .act-title {
+        font-size: clamp(21px, 6vw, 28px);
+        margin-bottom: 4px;
+      }
+      .act-caption {
+        font-size: 13px;
+        line-height: 1.42;
+        min-height: auto;
+        max-width: 100%;
+      }
+      .telemetry-card {
+        display: none;
+      }
+      .context-panel {
+        max-height: 36dvh;
+        overflow-y: auto;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .plane-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 10px;
+      }
+      .interaction-hint {
+        display: none;
+      }
+      .icon-btn .btn-label {
+        display: none;
+      }
+      .icon-btn {
+        height: 36px;
+        padding: 0 10px;
+      }
+      .cinema-bar {
+        padding: 8px 10px 9px;
+        border-radius: 16px;
+      }
+      .play-btn {
+        width: 38px;
+        height: 38px;
+      }
+      .act-tab {
+        padding: 7px 11px;
+        font-size: 12px;
+      }
+      .scrubber-track {
+        height: 24px;
+      }
+      .scrubber-thumb {
+        width: 12px;
+        height: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" aria-label="Interactive Fourth Dimension Animation"></canvas>
+
+  <div class="hud" id="hud">
+    <!-- Top Editorial Narrative & Telemetry -->
+    <header class="top-bar hud-fadeable">
+      <div class="narrative-block">
+        <div class="act-kicker">
+          <span id="act-kicker-num">ACT I</span>
+          <span class="sep">&middot;</span>
+          <span class="sub-tag" id="act-kicker-sub">0D &rarr; 4D EXTRUSION</span>
+        </div>
+        <h1 class="act-title" id="act-title">The Dimensional Ladder</h1>
+        <p class="act-caption" id="act-caption">
+          Every higher dimension is born by sweeping the previous one along a direction completely perpendicular to everything it already knows.
+        </p>
+      </div>
+
+      <div class="top-right">
+        <div class="utility-row">
+          <button class="icon-btn" id="btn-drag-mode" type="button" title="Toggle drag mode between 3D orbit and 4D W-rotation">
+            <span id="drag-mode-label" style="font-family:var(--font-mono);font-size:12px;">3D Drag</span>
+          </button>
+          <button class="icon-btn" id="btn-controls" type="button" title="Toggle interactive studio controls (C)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <circle cx="9" cy="6" r="2" fill="currentColor"></circle>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <circle cx="15" cy="12" r="2" fill="currentColor"></circle>
+              <line x1="4" y1="18" x2="20" y2="18"></line>
+              <circle cx="11" cy="18" r="2" fill="currentColor"></circle>
+            </svg>
+            <span class="btn-label">Controls</span>
+          </button>
+          <button class="icon-btn" id="btn-sound" type="button" title="Toggle ambient harmonic soundscape">
+            <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="22" y1="9" x2="16" y2="15"></line>
+              <line x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+            <svg id="icon-sound-on" style="display:none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <span class="btn-label">Audio</span>
+          </button>
+          <button class="icon-btn" id="btn-fullscreen" type="button" title="Enter Full Screen (F)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+            </svg>
+            <span class="btn-label">Full Screen</span>
+          </button>
+          <button class="icon-btn" id="btn-hide-hud" type="button" title="Cinema mode — hide interface (H or double-tap)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span class="btn-label">Cinema</span>
+          </button>
+        </div>
+
+        <div class="telemetry-card" aria-live="polite">
+          <div class="telemetry-grid">
+            <div class="metric">
+              <span class="metric-label">VERT</span>
+              <span class="metric-val" id="m-vert">1</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">EDGE</span>
+              <span class="metric-val" id="m-edge">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">FACE</span>
+              <span class="metric-val" id="m-face">0</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">CELL</span>
+              <span class="metric-val" id="m-cell">0</span>
+            </div>
+          </div>
+          <div class="w-legend">
+            <span class="w-label-kata">&minus;W Kata</span>
+            <div class="w-bar"></div>
+            <span class="w-label-ana">+W Ana</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bottom Interactive Panels + Cinema Timeline -->
+    <footer class="bottom-stack hud-fadeable" id="bottom-stack">
+      <button class="cinema-entry-pill" id="btn-cinema-start" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+        </svg>
+        <span>Full Screen &amp; Ambient Audio</span>
+      </button>
+
+      <!-- Contextual Controls Drawer -->
+      <div class="context-panel" id="context-panel"></div>
+
+      <!-- Main Cinema Bar -->
+      <div class="cinema-bar">
+        <div class="cinema-controls">
+          <button class="play-btn" id="btn-play" type="button" title="Play / Pause (Space)" aria-label="Play or Pause">
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+            </svg>
+            <svg id="icon-play" style="display:none" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="7 4 20 12 7 20 7 4"></polygon>
+            </svg>
+          </button>
+
+          <nav class="act-tabs" role="tablist" aria-label="Animation Acts">
+            <button class="act-tab active" data-act="0" role="tab" aria-selected="true"><span class="num">I</span> Ladder</button>
+            <button class="act-tab" data-act="1" role="tab" aria-selected="false"><span class="num">II</span> Slice</button>
+            <button class="act-tab" data-act="2" role="tab" aria-selected="false"><span class="num">III</span> Rotation</button>
+            <button class="act-tab" data-act="3" role="tab" aria-selected="false"><span class="num">IV</span> Unfold</button>
+            <button class="act-tab" data-act="4" role="tab" aria-selected="false"><span class="num">V</span> Polytopes</button>
+          </nav>
+
+          <button class="icon-btn" id="btn-auto-advance" type="button" title="Auto-advance through all 5 acts" style="height:30px;padding:0 10px;">
+            <span id="auto-advance-label">Auto-Film</span>
+          </button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <div class="scrubber-track" id="scrubber-track" title="Scrub timeline">
+            <div class="scrubber-rail">
+              <div class="scrubber-fill" id="scrubber-fill"></div>
+            </div>
+            <div class="scrubber-thumb" id="scrubber-thumb"></div>
+          </div>
+          <span class="interaction-hint" id="interaction-hint">Drag: 3D orbit &middot; Shift+Drag: 4D &middot; Double-tap: Cinema</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <button class="icon-btn restore-hud-btn" id="btn-show-hud" type="button" title="Show interface (H)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M10 14l-7 7"></path>
+    </svg>
+    <span>Show UI</span>
+  </button>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // =========================================================================
+      // 1. MATH & 4D GEOMETRY ENGINE
+      // =========================================================================
+
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const easeOutExpo = (t) => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+
+      // 4D Givens plane rotation on [x, y, z, w]
+      function rotate4D(v, aXY, aXZ, aYZ, aXW, aYW, aZW) {
+        let x = v[0], y = v[1], z = v[2], w = v[3];
+        let c, s, t;
+
+        if (aXW) { c = Math.cos(aXW); s = Math.sin(aXW); t = x * c - w * s; w = x * s + w * c; x = t; }
+        if (aYW) { c = Math.cos(aYW); s = Math.sin(aYW); t = y * c - w * s; w = y * s + w * c; y = t; }
+        if (aZW) { c = Math.cos(aZW); s = Math.sin(aZW); t = z * c - w * s; w = z * s + w * c; z = t; }
+        if (aXY) { c = Math.cos(aXY); s = Math.sin(aXY); t = x * c - y * s; y = x * s + y * c; x = t; }
+        if (aXZ) { c = Math.cos(aXZ); s = Math.sin(aXZ); t = x * c - z * s; z = x * s + z * c; x = t; }
+        if (aYZ) { c = Math.cos(aYZ); s = Math.sin(aYZ); t = y * c - z * s; z = y * s + z * c; y = t; }
+
+        return [x, y, z, w];
+      }
+
+      // 3D camera orbit transform (yaw around Y, pitch around X)
+      function rotate3DCam(p, yaw, pitch) {
+        const cy = Math.cos(yaw), sy = Math.sin(yaw);
+        const cx = Math.cos(pitch), sx = Math.sin(pitch);
+        const x1 = p[0] * cy + p[2] * sy;
+        const z1 = -p[0] * sy + p[2] * cy;
+        const y2 = p[1] * cx - z1 * sx;
+        const z2 = p[1] * sx + z1 * cx;
+        return [x1, y2, z2];
+      }
+
+      // Exact 4x4 Walsh-Hadamard orthogonal matrix mapping (1,1,1,1) -> (0,0,0,2)
+      function orientCornerFirst4D(v) {
+        const x = v[0], y = v[1], z = v[2], w = v[3];
+        return [
+          0.5 * (x - y - z + w),
+          0.5 * (x + y - z - w),
+          0.5 * (x - y + z - w),
+          0.5 * (x + y + z + w)
+        ];
+      }
+
+      // Exact 4D orientation mapping edge (1,1,0,0) along W
+      function orientEdgeFirst4D(v) {
+        const s = Math.SQRT1_2;
+        return [
+          v[0] * s - v[1] * s,
+          v[2],
+          v[3],
+          v[0] * s + v[1] * s
+        ];
+      }
+
+      // Exact 3x3 orthogonal matrix mapping cube corner (1,1,1) to vertical +Y
+      const SQRT2 = Math.SQRT2;
+      const SQRT3 = Math.sqrt(3);
+      const SQRT6 = Math.sqrt(6);
+      function orientCornerFirst3D(v) {
+        const x = v[0], y = v[1], z = v[2];
+        return [
+          (x - y) / SQRT2,
+          (x + y + z) / SQRT3,
+          (x + y - 2 * z) / SQRT6
+        ];
+      }
+
+      // 3D vector helpers
+      function cross3(a, b) {
+        return [
+          a[1] * b[2] - a[2] * b[1],
+          a[2] * b[0] - a[0] * b[2],
+          a[0] * b[1] - a[1] * b[0]
+        ];
+      }
+      function sub3(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+      function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+      function norm3(a) {
+        const l = Math.hypot(a[0], a[1], a[2]) || 1e-8;
+        return [a[0] / l, a[1] / l, a[2] / l];
+      }
+
+      // =========================================================================
+      // 2. REGULAR 4-POLYTOPES & CLIFFORD TORUS GENERATORS
+      // =========================================================================
+
+      function buildTesseract() {
+        const verts = [];
+        for (let i = 0; i < 16; i++) {
+          verts.push([
+            (i & 1) ? 1 : -1,
+            (i & 2) ? 1 : -1,
+            (i & 4) ? 1 : -1,
+            (i & 8) ? 1 : -1
+          ]);
+        }
+        const edges = [];
+        for (let i = 0; i < 16; i++) {
+          for (let bit = 0; bit < 4; bit++) {
+            if (!(i & (1 << bit))) {
+              edges.push([i, i | (1 << bit), bit]); // bit = axis 0:X,1:Y,2:Z,3:W
+            }
+          }
+        }
+        const faces = [];
+        // 24 square faces: choose 2 fixed axes and 2 varying axes
+        const axes = [0, 1, 2, 3];
+        for (let a = 0; a < 4; a++) {
+          for (let b = a + 1; b < 4; b++) {
+            const fixed = axes.filter(k => k !== a && k !== b);
+            for (let s0 = 0; s0 < 2; s0++) {
+              for (let s1 = 0; s1 < 2; s1++) {
+                const base = (s0 << fixed[0]) | (s1 << fixed[1]);
+                const v00 = base;
+                const v10 = base | (1 << a);
+                const v11 = base | (1 << a) | (1 << b);
+                const v01 = base | (1 << b);
+                faces.push({ verts: [v00, v10, v11, v01], fixedAxis: fixed, varyAxis: [a, b] });
+              }
+            }
+          }
+        }
+        // 8 cubic cells: fix 1 axis to 0 or 1
+        const cells = [];
+        for (let axis = 0; axis < 4; axis++) {
+          for (let sign = 0; sign < 2; sign++) {
+            const cellVerts = [];
+            for (let i = 0; i < 16; i++) {
+              if (((i >> axis) & 1) === sign) cellVerts.push(i);
+            }
+            const cellEdges = [];
+            for (const e of edges) {
+              if (((e[0] >> axis) & 1) === sign && ((e[1] >> axis) & 1) === sign) {
+                cellEdges.push([e[0], e[1]]);
+              }
+            }
+            const cellFaces = [];
+            for (const f of faces) {
+              if (f.verts.every(vi => ((vi >> axis) & 1) === sign)) {
+                cellFaces.push(f.verts);
+              }
+            }
+            cells.push({ axis, sign: sign ? 1 : -1, verts: cellVerts, edges: cellEdges, faces: cellFaces });
+          }
+        }
+        return {
+          name: '8-Cell (Tesseract)',
+          subtitle: 'The 4D analog of the cube — 8 cubic cells folded seamlessly around each other.',
+          stats: [16, 32, 24, 8],
+          scale: 0.72,
+          verts,
+          edges,
+          faces,
+          cells
+        };
+      }
+
+      function build5Cell() {
+        const invS5 = 1 / Math.sqrt(5);
+        const raw = [
+          [ 1,  1,  1, -invS5],
+          [ 1, -1, -1, -invS5],
+          [-1,  1, -1, -invS5],
+          [-1, -1,  1, -invS5],
+          [ 0,  0,  0,  4 * invS5]
+        ];
+        const r = Math.hypot(1, 1, 1, -invS5);
+        const verts = raw.map(v => v.map(c => (c / r) * 1.45));
+        const edges = [];
+        for (let i = 0; i < 5; i++) {
+          for (let j = i + 1; j < 5; j++) edges.push([i, j, 3]);
+        }
+        const faces = [];
+        for (let i = 0; i < 5; i++) {
+          for (let j = i + 1; j < 5; j++) {
+            for (let k = j + 1; k < 5; k++) faces.push({ verts: [i, j, k] });
+          }
+        }
+        return {
+          name: '5-Cell (Pentachoron)',
+          subtitle: 'The simplest regular 4-polytope — 5 vertices where every point connects to every other.',
+          stats: [5, 10, 10, 5],
+          scale: 1.0,
+          verts,
+          edges,
+          faces
+        };
+      }
+
+      function build16Cell() {
+        const s = 1.42;
+        const verts = [
+          [ s, 0, 0, 0], [-s, 0, 0, 0],
+          [ 0, s, 0, 0], [ 0,-s, 0, 0],
+          [ 0, 0, s, 0], [ 0, 0,-s, 0],
+          [ 0, 0, 0, s], [ 0, 0, 0,-s]
+        ];
+        const edges = [];
+        for (let i = 0; i < 8; i++) {
+          for (let j = i + 1; j < 8; j++) {
+            if (Math.floor(i / 2) !== Math.floor(j / 2)) edges.push([i, j, 3]);
+          }
+        }
+        const faces = [];
+        for (let a = 0; a < 4; a++) {
+          for (let b = a + 1; b < 4; b++) {
+            for (let c = b + 1; c < 4; c++) {
+              for (let sa = 0; sa < 2; sa++) {
+                for (let sb = 0; sb < 2; sb++) {
+                  for (let sc = 0; sc < 2; sc++) {
+                    faces.push({ verts: [a * 2 + sa, b * 2 + sb, c * 2 + sc] });
+                  }
+                }
+              }
+            }
+          }
+        }
+        return {
+          name: '16-Cell (Orthoplex)',
+          subtitle: 'The 4D octahedron and dual of the tesseract — 16 regular tetrahedra meeting at 8 poles.',
+          stats: [8, 24, 32, 16],
+          scale: 1.0,
+          verts,
+          edges,
+          faces
+        };
+      }
+
+      function build24Cell() {
+        const verts = [];
+        const s = 1.02;
+        for (let a = 0; a < 4; a++) {
+          for (let b = a + 1; b < 4; b++) {
+            for (const sa of [-1, 1]) {
+              for (const sb of [-1, 1]) {
+                const v = [0, 0, 0, 0];
+                v[a] = sa * s;
+                v[b] = sb * s;
+                verts.push(v);
+              }
+            }
+          }
+        }
+        const edges = [];
+        const targetD2 = 2 * s * s;
+        for (let i = 0; i < verts.length; i++) {
+          for (let j = i + 1; j < verts.length; j++) {
+            const d2 =
+              (verts[i][0] - verts[j][0]) ** 2 +
+              (verts[i][1] - verts[j][1]) ** 2 +
+              (verts[i][2] - verts[j][2]) ** 2 +
+              (verts[i][3] - verts[j][3]) ** 2;
+            if (Math.abs(d2 - targetD2) < 1e-4) edges.push([i, j, 3]);
+          }
+        }
+        // 96 triangular faces (triples mutually at targetD2)
+        const adj = Array.from({ length: verts.length }, () => new Set());
+        for (const [i, j] of edges) { adj[i].add(j); adj[j].add(i); }
+        const faces = [];
+        for (let i = 0; i < verts.length; i++) {
+          for (let j = i + 1; j < verts.length; j++) {
+            if (!adj[i].has(j)) continue;
+            for (let k = j + 1; k < verts.length; k++) {
+              if (adj[i].has(k) && adj[j].has(k)) {
+                faces.push({ verts: [i, j, k] });
+              }
+            }
+          }
+        }
+        return {
+          name: '24-Cell (Icositetrachoron)',
+          subtitle: 'Unique to the fourth dimension — self-dual with 24 octahedral cells and no 3D analog.',
+          stats: [24, 96, 96, 24],
+          scale: 1.0,
+          verts,
+          edges,
+          faces
+        };
+      }
+
+      function buildCliffordTorus() {
+        const nu = 22, nv = 22;
+        const r = 1.02;
+        const verts = [];
+        for (let i = 0; i < nu; i++) {
+          const u = (i / nu) * Math.PI * 2;
+          for (let j = 0; j < nv; j++) {
+            const v = (j / nv) * Math.PI * 2;
+            verts.push([
+              r * Math.cos(u),
+              r * Math.sin(u),
+              r * Math.cos(v),
+              r * Math.sin(v)
+            ]);
+          }
+        }
+        const edges = [];
+        const faces = [];
+        const idx = (i, j) => ((i % nu) * nv + (j % nv));
+        for (let i = 0; i < nu; i++) {
+          for (let j = 0; j < nv; j++) {
+            const a = idx(i, j);
+            const b = idx(i + 1, j);
+            const c = idx(i + 1, j + 1);
+            const d = idx(i, j + 1);
+            edges.push([a, b, 0]);
+            edges.push([a, d, 3]);
+            // Hopf / Villarceau diagonal ribbon highlights every 3rd loop
+            if ((i + j) % 3 === 0) {
+              faces.push({ verts: [a, b, c, d], isRibbon: true });
+            }
+          }
+        }
+        return {
+          name: 'Clifford Torus (S³)',
+          subtitle: 'A perfectly flat 2D torus curved inside the 4D 3-sphere — impossible without distortion in 3D.',
+          stats: [nu * nv, edges.length, faces.length, '∞'],
+          scale: 1.0,
+          isCurved: true,
+          verts,
+          edges,
+          faces
+        };
+      }
+
+      function build600Cell() {
+        const phi = (1 + Math.sqrt(5)) / 2;
+        const invPhi = 1 / phi;
+        const raw = [];
+        // 8 axis vertices
+        for (let a = 0; a < 4; a++) {
+          for (const s of [-2, 2]) {
+            const v = [0, 0, 0, 0];
+            v[a] = s;
+            raw.push(v);
+          }
+        }
+        // 16 hypercube vertices
+        for (let i = 0; i < 16; i++) {
+          raw.push([
+            (i & 1) ? 1 : -1,
+            (i & 2) ? 1 : -1,
+            (i & 4) ? 1 : -1,
+            (i & 8) ? 1 : -1
+          ]);
+        }
+        // 96 even permutations of (±phi, ±1, ±invPhi, 0)
+        const evenPerms = [
+          [0,1,2,3], [0,2,3,1], [0,3,1,2],
+          [1,0,3,2], [1,2,0,3], [1,3,2,0],
+          [2,0,1,3], [2,1,3,0], [2,3,0,1],
+          [3,0,2,1], [3,1,0,2], [3,2,1,0]
+        ];
+        for (const p of evenPerms) {
+          for (const s0 of [-1, 1]) {
+            for (const s1 of [-1, 1]) {
+              for (const s2 of [-1, 1]) {
+                const base = [s0 * phi, s1 * 1, s2 * invPhi, 0];
+                raw.push([base[p[0]], base[p[1]], base[p[2]], base[p[3]]]);
+              }
+            }
+          }
+        }
+        const scale = 1.44 / 2;
+        const verts = raw.map(v => [v[0] * scale, v[1] * scale, v[2] * scale, v[3] * scale]);
+        const targetD2 = (6 - 2 * Math.sqrt(5)) * scale * scale;
+        const edges = [];
+        for (let i = 0; i < verts.length; i++) {
+          for (let j = i + 1; j < verts.length; j++) {
+            const d2 =
+              (verts[i][0] - verts[j][0]) ** 2 +
+              (verts[i][1] - verts[j][1]) ** 2 +
+              (verts[i][2] - verts[j][2]) ** 2 +
+              (verts[i][3] - verts[j][3]) ** 2;
+            if (Math.abs(d2 - targetD2) < 1e-3) edges.push([i, j, 3]);
+          }
+        }
+        return {
+          name: '600-Cell (Hexacosichoron)',
+          subtitle: 'The 4D diamond — 120 vertices and 600 regular tetrahedra woven with golden-ratio symmetry.',
+          stats: [120, 720, 1200, 600],
+          scale: 1.0,
+          isDense: true,
+          verts,
+          edges,
+          faces: []
+        };
+      }
+
+      const TESSERACT = buildTesseract();
+      const POLYTOPES = [
+        build5Cell(),
+        TESSERACT,
+        build16Cell(),
+        build24Cell(),
+        buildCliffordTorus(),
+        build600Cell()
+      ];
+
+      // =========================================================================
+      // 3. EXACT HYPERPLANE CROSS-SECTION ENGINE (ACT II)
+      // =========================================================================
+
+      // Intersects a 3D cube (oriented) with horizontal plane y = y0 -> sorted 2D polygon in XZ
+      function sliceCube3D(verts3, edges3, y0) {
+        const pts = [];
+        for (const [i, j] of edges3) {
+          const a = verts3[i], b = verts3[j];
+          const da = a[1] - y0, db = b[1] - y0;
+          if ((da <= 0 && db >= 0) || (da >= 0 && db <= 0)) {
+            const denom = db - da;
+            if (Math.abs(denom) < 1e-6) continue;
+            const t = -da / denom;
+            if (t >= -1e-5 && t <= 1 + 1e-5) {
+              const p = [
+                a[0] + (b[0] - a[0]) * t,
+                y0,
+                a[2] + (b[2] - a[2]) * t
+              ];
+              // Deduplicate
+              if (!pts.some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < 1e-4)) {
+                pts.push(p);
+              }
+            }
+          }
+        }
+        if (pts.length < 3) return pts;
+        const cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+        const cz = pts.reduce((s, p) => s + p[2], 0) / pts.length;
+        pts.sort((p, q) => Math.atan2(p[2] - cz, p[0] - cx) - Math.atan2(q[2] - cz, q[0] - cx));
+        return pts;
+      }
+
+      // Exact 4D -> 3D hyperplane slice: intersects each of the 8 cubic cells with w = w0!
+      // Each cell intersects w = w0 in a flat 2D convex polygon in 3D space.
+      function sliceTesseract4D(verts4, w0) {
+        const slicePolys = [];
+        const allUniquePts = [];
+
+        const registerPt = (p) => {
+          for (let k = 0; k < allUniquePts.length; k++) {
+            const q = allUniquePts[k];
+            if (Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < 1e-4) return k;
+          }
+          allUniquePts.push(p);
+          return allUniquePts.length - 1;
+        };
+
+        for (let cIdx = 0; cIdx < TESSERACT.cells.length; cIdx++) {
+          const cell = TESSERACT.cells[cIdx];
+          const pts = [];
+          for (const [i, j] of cell.edges) {
+            const a = verts4[i], b = verts4[j];
+            const da = a[3] - w0, db = b[3] - w0;
+            if ((da <= 0 && db >= 0) || (da >= 0 && db <= 0)) {
+              const denom = db - da;
+              if (Math.abs(denom) < 1e-6) continue;
+              const t = -da / denom;
+              if (t >= -1e-5 && t <= 1 + 1e-5) {
+                const p = [
+                  a[0] + (b[0] - a[0]) * t,
+                  a[1] + (b[1] - a[1]) * t,
+                  a[2] + (b[2] - a[2]) * t
+                ];
+                if (!pts.some(q => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) < 1e-4)) {
+                  pts.push(p);
+                }
+              }
+            }
+          }
+          if (pts.length >= 3) {
+            // Compute centroid and plane basis in 3D to sort vertices cyclically
+            const cen = [0, 0, 0];
+            for (const p of pts) { cen[0] += p[0]; cen[1] += p[1]; cen[2] += p[2]; }
+            cen[0] /= pts.length; cen[1] /= pts.length; cen[2] /= pts.length;
+
+            // Find two non-collinear directions in the polygon plane
+            const u = norm3(sub3(pts[0], cen));
+            let normal = [0, 0, 0];
+            for (let k = 1; k < pts.length; k++) {
+              const cr = cross3(u, sub3(pts[k], cen));
+              if (Math.hypot(cr[0], cr[1], cr[2]) > 1e-4) {
+                normal = norm3(cr);
+                break;
+              }
+            }
+            if (Math.hypot(normal[0], normal[1], normal[2]) < 1e-4) continue;
+            const vAxis = cross3(normal, u);
+            pts.sort((p, q) => {
+              const dp = sub3(p, cen), dq = sub3(q, cen);
+              return Math.atan2(dot3(dp, vAxis), dot3(dp, u)) - Math.atan2(dot3(dq, vAxis), dot3(dq, u));
+            });
+
+            // Orient normal outward from the origin (slice polyhedron is convex & centered near 0)
+            if (dot3(normal, cen) < 0) {
+              pts.reverse();
+              normal = [-normal[0], -normal[1], -normal[2]];
+            }
+
+            const indices = pts.map(registerPt);
+            slicePolys.push({ pts, indices, normal, cen, cellIdx: cIdx });
+          }
+        }
+
+        // Count unique edges of the 3D slice polyhedron
+        const edgeSet = new Set();
+        for (const poly of slicePolys) {
+          const n = poly.indices.length;
+          for (let i = 0; i < n; i++) {
+            const a = poly.indices[i], b = poly.indices[(i + 1) % n];
+            edgeSet.add(a < b ? `${a}_${b}` : `${b}_${a}`);
+          }
+        }
+
+        return { polys: slicePolys, vertCount: allUniquePts.length, edgeCount: edgeSet.size };
+      }
+
+      // =========================================================================
+      // 4. EXACT 4D HINGED UNFOLDING ENGINE (ACT IV — DALÍ CROSS)
+      // =========================================================================
+
+      // Unit cube local template (8 vertices, 12 edges, 6 faces)
+      const CUBE_VERTS = [];
+      for (let i = 0; i < 8; i++) {
+        CUBE_VERTS.push([
+          (i & 1) ? 1 : -1,
+          (i & 2) ? 1 : -1,
+          (i & 4) ? 1 : -1
+        ]);
+      }
+      const CUBE_EDGES = [
+        [0,1],[2,3],[4,5],[6,7],
+        [0,2],[1,3],[4,6],[5,7],
+        [0,4],[1,5],[2,6],[3,7]
+      ];
+      const CUBE_FACES = [
+        [0,2,3,1], [4,5,7,6],
+        [0,1,5,4], [2,6,7,3],
+        [0,4,6,2], [1,3,7,5]
+      ];
+
+      // Computes all 8 cubic cells of the tesseract hinged rigidly from 4D into 3D Dalí cross.
+      // unfold in [0, 1], sep = optional subtle visual separation between cells
+      function buildUnfoldedTesseractCells(unfold, sep) {
+        const halfPi = Math.PI * 0.5;
+        // Slight choreography stagger: 6 side cells unfold first, cap cell unfolds smoothly alongside
+        const uSide = easeInOutCubic(clamp(unfold * 1.08, 0, 1));
+        const uCap = easeInOutCubic(clamp((unfold - 0.08) / 0.92, 0, 1));
+        const cells = [];
+
+        // Helper: rotate (a, b) around (a0, b0) by angle theta
+        const rot2 = (a, b, a0, b0, theta) => {
+          const da = a - a0, db = b - b0;
+          const c = Math.cos(theta), s = Math.sin(theta);
+          return [a0 + da * c - db * s, b0 + da * s + db * c];
+        };
+
+        // 1. Base cell (-W): x,y,z in [-1,1], w = -1
+        const cellSpecs = [
+          { name: 'Base (-W)', colorRole: 'core', offset: [0, 0, 0, 0], map: (vx, vy, vz) => [vx, vy, vz, -1] },
+          // 2. +X cell: initially x = +1, w in [-1,1]; hinge at (x=+1, w=-1)
+          {
+            name: '+X', colorRole: 'side', offset: [sep, 0, 0, 0],
+            map: (vx, vy, vz) => {
+              const [nx, nw] = rot2(1, vx, 1, -1, -uSide * halfPi); // (0, dw) -> (+dw, 0)
+              return [nx, vy, vz, nw];
+            }
+          },
+          // 3. -X cell: initially x = -1, w in [-1,1]; hinge at (x=-1, w=-1)
+          {
+            name: '-X', colorRole: 'side', offset: [-sep, 0, 0, 0],
+            map: (vx, vy, vz) => {
+              const [nx, nw] = rot2(-1, vx, -1, -1, uSide * halfPi); // (0, dw) -> (-dw, 0)
+              return [nx, vy, vz, nw];
+            }
+          },
+          // 4. +Y cell: initially y = +1, w in [-1,1]; hinge at (y=+1, w=-1)
+          {
+            name: '+Y', colorRole: 'side', offset: [0, sep, 0, 0],
+            map: (vx, vy, vz) => {
+              const [ny, nw] = rot2(1, vy, 1, -1, -uSide * halfPi);
+              return [vx, ny, vz, nw];
+            }
+          },
+          // 5. -Y cell: initially y = -1, w in [-1,1]; hinge at (y=-1, w=-1)
+          {
+            name: '-Y', colorRole: 'side', offset: [0, -sep, 0, 0],
+            map: (vx, vy, vz) => {
+              const [ny, nw] = rot2(-1, vy, -1, -1, uSide * halfPi);
+              return [vx, ny, vz, nw];
+            }
+          },
+          // 6. +Z cell: initially z = +1, w in [-1,1]; hinge at (z=+1, w=-1)
+          {
+            name: '+Z', colorRole: 'side', offset: [0, 0, sep, 0],
+            map: (vx, vy, vz) => {
+              const [nz, nw] = rot2(1, vz, 1, -1, -uSide * halfPi);
+              return [vx, vy, nz, nw];
+            }
+          },
+          // 7. -Z cell: initially z = -1, w in [-1,1]; hinge at (z=-1, w=-1)
+          {
+            name: '-Z', colorRole: 'side', offset: [0, 0, -sep, 0],
+            map: (vx, vy, vz) => {
+              const [nz, nw] = rot2(-1, vz, -1, -1, uSide * halfPi);
+              return [vx, vy, nz, nw];
+            }
+          },
+          // 8. Cap cell (+W): initially y in [-1,1], w = +1;
+          // Step A: unfold around hinge with -Y cell at (y=-1, w=+1) -> swings +dy into +dw
+          // Step B: follow -Y cell's own unfolding around (y=-1, w=-1) -> swings +dw into -dy
+          {
+            name: 'Cap (+W)', colorRole: 'cap', offset: [0, -sep * 2, 0, 0],
+            map: (vx, vy, vz) => {
+              const [y1, w1] = rot2(vy, 1, -1, 1, uCap * halfPi);
+              const [y2, w2] = rot2(y1, w1, -1, -1, uSide * halfPi);
+              return [vx, y2, vz, w2];
+            }
+          }
+        ];
+
+        // Shift W so the center of mass moves smoothly to W = 0 as it unfolds,
+        // and shift Y slightly upward (+0.6 * unfold) to keep the tall Dalí cross centered
+        const wCenterShift = lerp(0, 1, uSide);
+        const yCenterShift = lerp(0, 0.72, uCap);
+        const shrink = lerp(0.68, 0.44, uSide); // gentle zoom fit so the 4-cube cross fits gracefully
+
+        for (let ci = 0; ci < cellSpecs.length; ci++) {
+          const spec = cellSpecs[ci];
+          const verts = CUBE_VERTS.map(([vx, vy, vz]) => {
+            const p = spec.map(vx, vy, vz);
+            return [
+              (p[0] + spec.offset[0]) * shrink,
+              (p[1] + spec.offset[1] + yCenterShift) * shrink,
+              (p[2] + spec.offset[2]) * shrink,
+              (p[3] + wCenterShift + spec.offset[3]) * shrink
+            ];
+          });
+          cells.push({
+            index: ci,
+            name: spec.name,
+            role: spec.colorRole,
+            verts
+          });
+        }
+        return cells;
+      }
+
+      // =========================================================================
+      // 5. COLOR SCIENCE (ANA–KATA 4TH AXIS TEMPERATURE SPECTRUM)
+      // =========================================================================
+
+      // Maps normalized W in [-1, 1] to luminous RGB along Kata (cerulean) -> Pearl -> Ana (gold)
+      function wToRGB(wNorm) {
+        const t = clamp(wNorm, -1, 1);
+        if (t < 0) {
+          const k = -t; // 0 -> pearl, 1 -> kata cyan
+          return [
+            Math.round(lerp(243, 86, k)),
+            Math.round(lerp(239, 202, k)),
+            Math.round(lerp(230, 236, k))
+          ];
+        } else {
+          const k = t; // 0 -> pearl, 1 -> ana gold
+          return [
+            Math.round(lerp(243, 236, k)),
+            Math.round(lerp(239, 178, k)),
+            Math.round(lerp(230, 86, k))
+          ];
+        }
+      }
+
+      function rgbaStr(rgb, a) {
+        return `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${clamp(a, 0, 1).toFixed(3)})`;
+      }
+
+      // =========================================================================
+      // 6. OPTIONAL GENERATIVE AMBIENT AUDIO ENGINE (WEB AUDIO API)
+      // =========================================================================
+
+      class AmbientAudio {
+        constructor() {
+          this.enabled = false;
+          this.ctx = null;
+          this.master = null;
+          this.filter = null;
+          this.oscs = [];
+        }
+
+        toggle() {
+          if (!this.enabled) this.start();
+          else this.stop();
+          return this.enabled;
+        }
+
+        start() {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!this.ctx) {
+            this.ctx = new AudioCtx();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = 0.0001;
+
+            this.filter = this.ctx.createBiquadFilter();
+            this.filter.type = 'lowpass';
+            this.filter.frequency.value = 420;
+            this.filter.Q.value = 1.4;
+
+            this.filter.connect(this.master);
+            this.master.connect(this.ctx.destination);
+
+            // Warm open fifth + major ninth chord (D2, A2, E3, F#3)
+            const freqs = [73.42, 110.0, 164.81, 185.0];
+            freqs.forEach((f, idx) => {
+              const osc = this.ctx.createOscillator();
+              const g = this.ctx.createGain();
+              osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+              osc.frequency.value = f;
+              g.gain.value = idx === 0 ? 0.22 : (idx === 1 ? 0.14 : 0.06);
+              osc.connect(g);
+              g.connect(this.filter);
+              osc.start();
+              this.oscs.push({ osc, baseFreq: f });
+            });
+          }
+          if (this.ctx.state === 'suspended') this.ctx.resume();
+          this.enabled = true;
+          const now = this.ctx.currentTime;
+          this.master.gain.cancelScheduledValues(now);
+          this.master.gain.setTargetAtTime(0.16, now, 0.8);
+        }
+
+        stop() {
+          this.enabled = false;
+          if (this.ctx && this.master) {
+            const now = this.ctx.currentTime;
+            this.master.gain.cancelScheduledValues(now);
+            this.master.gain.setTargetAtTime(0.0001, now, 0.35);
+          }
+        }
+
+        modulate(wEnergy) {
+          if (!this.enabled || !this.ctx || !this.filter) return;
+          const targetFreq = 320 + clamp(wEnergy, 0, 1) * 520;
+          this.filter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.2);
+        }
+
+        chime(step = 0) {
+          if (!this.enabled || !this.ctx || !this.master) return;
+          const notes = [293.66, 369.99, 440.0, 554.37, 659.25, 739.99];
+          const freq = notes[step % notes.length];
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const env = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.exponentialRampToValueAtTime(0.12, now + 0.03);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+          osc.connect(env);
+          env.connect(this.master);
+          osc.start(now);
+          osc.stop(now + 1.9);
+        }
+      }
+
+      const audio = new AmbientAudio();
+
+      // =========================================================================
+      // 7. APPLICATION STATE & ACT CHOREOGRAPHY DEFINITIONS
+      // =========================================================================
+
+      const ACTS = [
+        {
+          id: 0,
+          roman: 'ACT I',
+          sub: '0D → 4D EXTRUSION',
+          title: 'The Dimensional Ladder',
+          duration: 24,
+          defaultCaption: 'Every higher dimension is born by sweeping the previous one along a direction completely perpendicular to everything it already knows.'
+        },
+        {
+          id: 1,
+          roman: 'ACT II',
+          sub: 'FLATLAND & HYPERPLANE SLICING',
+          title: 'Shadows Through Glass',
+          duration: 26,
+          defaultCaption: 'Just as a 3D cube passing through a 2D plane appears as a morphing polygon, a 4D tesseract passing through our 3D space blooms into a shifting solid.'
+        },
+        {
+          id: 2,
+          roman: 'ACT III',
+          sub: 'GIVENS PLANES & CLIFFORD MOTION',
+          title: 'The Inside-Out Illusion',
+          duration: 24,
+          defaultCaption: 'In 4D, nothing stretches or turns inside out. A rotating cube simply swings closer and farther along W, changing apparent size through perspective.'
+        },
+        {
+          id: 3,
+          roman: 'ACT IV',
+          sub: '4D → 3D RIGID HINGED NET',
+          title: 'Unfolding the Hypercube',
+          duration: 22,
+          defaultCaption: 'Unfold a 3D cube into 2D and you get 6 squares in a cross. Unfold a 4D tesseract into 3D and 8 solid cubes open into Dalí’s cross.'
+        },
+        {
+          id: 4,
+          roman: 'ACT V',
+          sub: 'REGULAR 4-POLYTOPES & S³',
+          title: 'Architecture of the Fourth',
+          duration: 30,
+          defaultCaption: 'In 3D there are five Platonic solids. In 4D there are six regular polychora — including the 24-cell, a crystal with no lower-dimensional counterpart.'
+        }
+      ];
+
+      const state = {
+        act: 0,
+        actTime: 0,
+        playing: true,
+        autoAdvance: true,
+        controlsOpen: false,
+        hudHidden: false,
+        lastSubPhase: -1,
+
+        // Camera & Interactive Drag
+        camYaw: 0.55,
+        camPitch: 0.34,
+        camDist: 4.3,
+        targetYaw: 0.55,
+        targetPitch: 0.34,
+        targetDist: 4.3,
+        userYawOffset: 0,
+        userPitchOffset: 0,
+
+        // User 4D drag angles
+        userXW: 0,
+        userYW: 0,
+
+        // Act II controls
+        act2Mode: 'auto', // 'auto' | '3d' | '4d'
+        act2Orient: 'corner', // 'corner' | 'edge' | 'cell'
+        act2SliceManual: false,
+        act2W: 0,
+        act2ShowGhost: true,
+
+        // Act III controls
+        act3Manual: false,
+        act3HighlightCells: true,
+        act3Trails: true,
+        rotSpeeds: { xy: 0, xz: 0.12, yz: 0, xw: 0.65, yw: 0, zw: 0 },
+        rotAngles: { xy: 0, xz: 0, yz: 0, xw: 0, yw: 0, zw: 0 },
+        trails: [[], [], [], []],
+
+        // Act IV controls
+        act4Manual: false,
+        act4Unfold: 0,
+        act4Sep: 0.04,
+
+        // Act V controls
+        act5PolyIdx: 3, // Start on 24-Cell or cycle in auto
+        act5ManualPoly: false,
+        act5Proj: 'perspective', // 'perspective' | 'stereographic'
+        act5SpinMode: 'clifford', // 'clifford' | 'xw' | 'calm'
+        act5Angle: 0,
+
+        // Focal distance in 4D
+        d4: 3.15
+      };
+
+      // Subtle atmospheric dust motes in 3D parallax
+      const DUST = Array.from({ length: 75 }, () => ({
+        x: (Math.random() - 0.5) * 10,
+        y: (Math.random() - 0.5) * 7,
+        z: (Math.random() - 0.5) * 8,
+        r: 0.6 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2,
+        warm: Math.random() > 0.45
+      }));
+
+      // =========================================================================
+      // 8. CANVAS SETUP & PROJECTION PIPELINE
+      // =========================================================================
+
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      let W = 0, H = 0, DPR = 1, SCALE = 1, CENTER_Y_RATIO = 0.51;
+
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        const isPortrait = H > W;
+        SCALE = isPortrait
+          ? Math.min(W * 0.34, H * 0.27)
+          : Math.min(W * 0.34, H * 0.44);
+        CENTER_Y_RATIO = isPortrait ? 0.52 : 0.51;
+      }
+      window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', () => setTimeout(resize, 120));
+      resize();
+
+      // Project a 4D point -> 3D -> 2D screen coordinates
+      function project4to2(v4, camYaw, camPitch, camDist, d4 = state.d4, mode = 'perspective') {
+        let p3;
+        const w = v4[3];
+        if (mode === 'stereographic') {
+          // Normalize slightly toward 3-sphere radius R = 1.65
+          const r = Math.hypot(v4[0], v4[1], v4[2], w) || 1;
+          const R = 1.62;
+          const nx = v4[0] / r, ny = v4[1] / r, nz = v4[2] / r, nw = w / r;
+          const denom = Math.max(0.32, 1.38 - nw);
+          const k = R / denom;
+          p3 = [nx * k, ny * k, nz * k];
+        } else {
+          const factor = d4 / Math.max(0.55, d4 - w);
+          p3 = [v4[0] * factor, v4[1] * factor, v4[2] * factor];
+        }
+        return project3to2(p3, camYaw, camPitch, camDist, w);
+      }
+
+      function project3to2(p3, camYaw, camPitch, camDist, wVal = 0) {
+        const c = rotate3DCam(p3, camYaw, camPitch);
+        const zDepth = camDist - c[2];
+        const persp = camDist / Math.max(0.65, zDepth);
+        const sx = W * 0.5 + c[0] * persp * SCALE;
+        const sy = H * CENTER_Y_RATIO - c[1] * persp * SCALE;
+        return {
+          x: sx,
+          y: sy,
+          z: c[2],       // camera-space depth (larger = closer to viewer)
+          depth: zDepth, // distance from camera
+          persp,
+          w: wVal,
+          c3: c,
+          p3
+        };
+      }
+
+      // =========================================================================
+      // 9. CINEMA-GRADE DRAWING PRIMITIVES
+      // =========================================================================
+
+      const LIGHT_DIR = norm3([0.45, 0.72, 0.52]);
+
+      function drawBackground(timeSec) {
+        // Deep gallery obsidian radial atmospheric field
+        const cx = W * 0.5, cy = H * 0.5;
+        const maxR = Math.hypot(W, H) * 0.65;
+        const bg = ctx.createRadialGradient(cx, cy * 0.92, 0, cx, cy, maxR);
+        bg.addColorStop(0, '#111622');
+        bg.addColorStop(0.45, '#0a0d15');
+        bg.addColorStop(1, '#05070b');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft ambient studio glow behind the centerpiece
+        const glowR = Math.min(W, H) * 0.42;
+        const halo = ctx.createRadialGradient(cx, cy * 1.02, 0, cx, cy * 1.02, glowR);
+        halo.addColorStop(0, 'rgba(232, 184, 99, 0.045)');
+        halo.addColorStop(0.5, 'rgba(93, 201, 234, 0.025)');
+        halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle 3D parallax dust motes
+        const yaw = state.camYaw * 0.35 + timeSec * 0.018;
+        const pitch = state.camPitch * 0.35;
+        for (let i = 0; i < DUST.length; i++) {
+          const d = DUST[i];
+          const pr = project3to2([d.x, d.y, d.z], yaw, pitch, 6.5, 0);
+          if (pr.depth < 1.5 || pr.x < -10 || pr.x > W + 10 || pr.y < -10 || pr.y > H + 10) continue;
+          const twinkle = 0.35 + 0.65 * Math.sin(timeSec * 0.9 + d.phase);
+          const alpha = clamp(0.18 * pr.persp * twinkle, 0.02, 0.24);
+          ctx.fillStyle = d.warm
+            ? `rgba(232, 198, 138, ${alpha.toFixed(3)})`
+            : `rgba(140, 210, 236, ${alpha.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, d.r * pr.persp * 0.75, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Soft architectural floor shadow projection for spatial grounding
+      function drawFloorShadow(projPts, edges, floorY, camYaw, camPitch, camDist, alphaScale = 1) {
+        if (!projPts.length || alphaScale <= 0.01) return;
+        const shadowPts = projPts.map(pt =>
+          project3to2([pt.p3[0] * 1.05, floorY, pt.p3[2] * 1.05], camYaw, camPitch, camDist, pt.w)
+        );
+        // Subtle radial pool on the floor plane
+        const center = project3to2([0, floorY, 0], camYaw, camPitch, camDist, 0);
+        const rx = SCALE * 0.95 * center.persp;
+        const ry = rx * clamp(Math.abs(Math.sin(camPitch)) + 0.14, 0.18, 0.65);
+        ctx.save();
+        ctx.translate(center.x, center.y);
+        ctx.scale(1, ry / Math.max(1, rx));
+        const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+        pool.addColorStop(0, `rgba(93, 201, 234, ${(0.045 * alphaScale).toFixed(3)})`);
+        pool.addColorStop(0.55, `rgba(232, 184, 99, ${(0.02 * alphaScale).toFixed(3)})`);
+        pool.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = pool;
+        ctx.beginPath();
+        ctx.arc(0, 0, rx, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Crisp caustic wireframe shadow
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = `rgba(180, 205, 224, ${(0.075 * alphaScale).toFixed(3)})`;
+        ctx.beginPath();
+        for (let i = 0; i < edges.length; i++) {
+          const a = shadowPts[edges[i][0]], b = shadowPts[edges[i][1]];
+          if (!a || !b) continue;
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Draw depth-sorted glass faces
+      function drawGlassFaces(faceItems) {
+        faceItems.sort((a, b) => a.z - b.z); // back-to-front
+        for (let i = 0; i < faceItems.length; i++) {
+          const f = faceItems[i];
+          const pts = f.pts;
+          if (pts.length < 3 || f.alpha <= 0.004) continue;
+
+          // Compute camera-space normal for subtle Fresnel & key lighting
+          const e1 = sub3(pts[1].c3, pts[0].c3);
+          const e2 = sub3(pts[2].c3, pts[0].c3);
+          const n = norm3(cross3(e1, e2));
+          const ndotl = Math.abs(dot3(n, LIGHT_DIR));
+          const viewDot = Math.abs(n[2]); // 1 = facing camera, 0 = grazing edge
+          const fresnel = 0.55 + 0.65 * (1 - viewDot);
+          const lit = 0.65 + 0.55 * ndotl;
+          const finalAlpha = clamp(f.alpha * fresnel, 0.008, 0.68);
+
+          const rgb = f.rgb;
+          const r = clamp(Math.round(rgb[0] * lit), 0, 255);
+          const g = clamp(Math.round(rgb[1] * lit), 0, 255);
+          const b = clamp(Math.round(rgb[2] * lit), 0, 255);
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+          for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
+          ctx.closePath();
+
+          ctx.fillStyle = `rgba(${r},${g},${b},${finalAlpha.toFixed(3)})`;
+          ctx.fill();
+
+          if (f.rimAlpha) {
+            ctx.strokeStyle = `rgba(${r},${g},${b},${clamp(f.rimAlpha, 0, 0.85).toFixed(3)})`;
+            ctx.lineWidth = f.rimWidth || 0.9;
+            ctx.stroke();
+          }
+        }
+      }
+
+      // Dual-pass luminous edges (soft glow + crisp core)
+      function drawLuminousEdges(edgeItems, isDense = false) {
+        edgeItems.sort((a, b) => a.z - b.z);
+        ctx.lineCap = 'round';
+        for (let i = 0; i < edgeItems.length; i++) {
+          const e = edgeItems[i];
+          if (e.alpha <= 0.01) continue;
+          const a = e.a, b = e.b;
+          const rgb = e.rgb;
+          const depthCue = clamp((e.z + 2.4) / 4.4, 0.25, 1.15);
+          const coreW = (e.width || 1.35) * depthCue;
+          const coreA = clamp(e.alpha * depthCue, 0.04, 0.96);
+
+          // Soft atmospheric glow pass
+          if (!isDense && e.glow !== false) {
+            ctx.strokeStyle = rgbaStr(rgb, coreA * (e.glowStrength || 0.22));
+            ctx.lineWidth = coreW * 3.4;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.stroke();
+          }
+
+          // Crisp core line
+          ctx.strokeStyle = rgbaStr(rgb, coreA);
+          ctx.lineWidth = coreW;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+
+      // Luminous vertex pearls
+      function drawVertexPearls(pts, baseRadius = 3.2, alphaScale = 1, customColorFn = null) {
+        const sorted = pts.map((p, idx) => ({ p, idx })).sort((a, b) => a.p.z - b.p.z);
+        for (let i = 0; i < sorted.length; i++) {
+          const { p, idx } = sorted[i];
+          const depthCue = clamp((p.z + 2.5) / 4.4, 0.3, 1.25);
+          const r = baseRadius * depthCue * clamp(p.persp * 0.9, 0.55, 1.5);
+          const rgb = customColorFn ? customColorFn(p, idx) : wToRGB(p.w * 0.85);
+          const alpha = clamp(0.9 * depthCue * alphaScale, 0.05, 1);
+
+          // Soft radial halo
+          const haloR = r * 3.4;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, haloR);
+          grad.addColorStop(0, rgbaStr([255, 252, 245], alpha));
+          grad.addColorStop(0.28, rgbaStr(rgb, alpha * 0.72));
+          grad.addColorStop(1, rgbaStr(rgb, 0));
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, haloR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // =========================================================================
+      // 10. ACT RENDERERS (FIVE CHOREOGRAPHED ACTS)
+      // =========================================================================
+
+      const uiTelemetry = { v: 1, e: 0, f: 0, c: 0, caption: '' };
+
+      // -----------------------------------------------------------------------
+      // ACT I: THE DIMENSIONAL LADDER (0D -> 1D -> 2D -> 3D -> 4D)
+      // -----------------------------------------------------------------------
+      function renderAct1(progress, timeSec) {
+        // Sub-phase extrusion amplitudes
+        const s1 = easeInOutCubic(smoothstep(0.11, 0.24, progress)); // 0D -> 1D
+        const s2 = easeInOutCubic(smoothstep(0.28, 0.42, progress)); // 1D -> 2D
+        const s3 = easeInOutCubic(smoothstep(0.46, 0.62, progress)); // 2D -> 3D
+        const s4 = easeInOutCubic(smoothstep(0.68, 0.84, progress)); // 3D -> 4D
+
+        // Determine narrative phase
+        let phase = 0;
+        if (progress < 0.13) {
+          phase = 0;
+          uiTelemetry.v = 1; uiTelemetry.e = 0; uiTelemetry.f = 0; uiTelemetry.c = 0;
+          uiTelemetry.caption = '<strong>0D · A Point.</strong> Zero length, zero width, zero freedom of movement — a single coordinate in silence.';
+        } else if (progress < 0.30) {
+          phase = 1;
+          uiTelemetry.v = 2; uiTelemetry.e = 1; uiTelemetry.f = 0; uiTelemetry.c = 0;
+          uiTelemetry.caption = '<strong>1D · A Line.</strong> Sweep the point outward along a single axis. Two endpoints now bound a one-dimensional segment.';
+        } else if (progress < 0.48) {
+          phase = 2;
+          uiTelemetry.v = 4; uiTelemetry.e = 4; uiTelemetry.f = 1; uiTelemetry.c = 0;
+          uiTelemetry.caption = '<strong>2D · A Square.</strong> Sweep the line perpendicular to itself. Four corners and four edges enclose a flat plane.';
+        } else if (progress < 0.69) {
+          phase = 3;
+          uiTelemetry.v = 8; uiTelemetry.e = 12; uiTelemetry.f = 6; uiTelemetry.c = 1;
+          uiTelemetry.caption = '<strong>3D · A Cube.</strong> Lift the square out of its plane along a third right angle. Six squares now enclose volume.';
+        } else {
+          phase = 4;
+          uiTelemetry.v = 16; uiTelemetry.e = 32; uiTelemetry.f = 24; uiTelemetry.c = 8;
+          uiTelemetry.caption = '<strong>4D · A Tesseract.</strong> Sweep the entire 3D cube along a fourth perpendicular axis — W. Eight cubes connect into a hypercube.';
+        }
+        if (phase !== state.lastSubPhase) {
+          state.lastSubPhase = phase;
+          audio.chime(phase);
+        }
+
+        // Camera choreography: flat head-on for 0D/1D, gracefully tilts into 3D as 2D->3D awakens
+        const camTilt = smoothstep(0.32, 0.56, progress);
+        const autoYaw = lerp(0, 0.52 + (progress - 0.35) * 0.95, camTilt);
+        const autoPitch = lerp(0, 0.34, camTilt);
+        const camYaw = autoYaw + state.userYawOffset;
+        const camPitch = clamp(autoPitch + state.userPitchOffset, -1.35, 1.35);
+
+        // Gentle 4D rotation once the tesseract emerges
+        const rot4Start = smoothstep(0.80, 1.0, progress);
+        const aXW = rot4Start * 1.35 + state.userXW;
+        const aYW = rot4Start * 0.35 + state.userYW;
+        const scale = lerp(0.95, 0.72, s4);
+
+        // Compute parametric 16 vertices
+        const rawVerts = TESSERACT.verts.map(v => [
+          v[0] * s1 * scale,
+          v[1] * s2 * scale,
+          v[2] * s3 * scale,
+          v[3] * s4 * scale
+        ]);
+
+        const proj = rawVerts.map(v => {
+          const rv = rotate4D(v, 0, 0, 0, aXW, aYW, 0);
+          return project4to2(rv, camYaw, camPitch, state.camDist);
+        });
+
+        // Subtle pulse ring for 0D point
+        if (s1 < 0.95) {
+          const p0 = proj[0];
+          const fade = 1 - s1;
+          for (let k = 0; k < 3; k++) {
+            const pulse = ((timeSec * 0.55 + k * 0.33) % 1);
+            const rad = 12 + pulse * 78;
+            ctx.strokeStyle = `rgba(232, 184, 99, ${(0.32 * (1 - pulse) * fade).toFixed(3)})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(p0.x, p0.y, rad, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        // Floor shadow once 3D begins
+        if (s3 > 0.05) {
+          const activeEdges = TESSERACT.edges.filter(e =>
+            (e[2] === 0 && s1 > 0.01) ||
+            (e[2] === 1 && s2 > 0.01) ||
+            (e[2] === 2 && s3 > 0.01) ||
+            (e[2] === 3 && s4 > 0.01)
+          );
+          drawFloorShadow(proj, activeEdges, -1.38, camYaw, camPitch, state.camDist, s3 * 0.85);
+        }
+
+        // Faces (deduplicate collapsed dimensions by checking axis masks)
+        const faceItems = [];
+        for (const f of TESSERACT.faces) {
+          const [va, vb] = f.varyAxis;
+          const sA = [s1, s2, s3, s4][va];
+          const sB = [s1, s2, s3, s4][vb];
+          if (sA < 0.03 || sB < 0.03) continue;
+
+          // Only render canonical copy when higher dimensions haven't split yet
+          const [fa, fb] = f.fixedAxis;
+          const v0 = TESSERACT.verts[f.verts[0]];
+          if ([s1, s2, s3, s4][fa] < 0.02 && v0[fa] > 0) continue;
+          if ([s1, s2, s3, s4][fb] < 0.02 && v0[fb] > 0) continue;
+
+          const pts = f.verts.map(i => proj[i]);
+          const z = pts.reduce((acc, p) => acc + p.z, 0) / 4;
+          const avgW = pts.reduce((acc, p) => acc + p.w, 0) / 4;
+          const isWFace = (va === 3 || vb === 3);
+          const alpha = isWFace ? (0.045 * s4) : lerp(0.14, 0.065, s4) * Math.min(sA, sB);
+          faceItems.push({
+            pts,
+            z,
+            alpha,
+            rgb: wToRGB(avgW * 1.15)
+          });
+        }
+        drawGlassFaces(faceItems);
+
+        // Edges (highlight newly extruding axis in bright gold)
+        const edgeItems = [];
+        const axisS = [s1, s2, s3, s4];
+        for (const [i, j, axis] of TESSERACT.edges) {
+          const sa = axisS[axis];
+          if (sa < 0.01) continue;
+
+          // Skip duplicate collapsed edges on un-extruded higher axes
+          let dup = false;
+          for (let k = 0; k < 4; k++) {
+            if (k !== axis && axisS[k] < 0.01 && TESSERACT.verts[i][k] > 0) { dup = true; break; }
+          }
+          if (dup) continue;
+
+          const a = proj[i], b = proj[j];
+          const z = (a.z + b.z) * 0.5;
+          const avgW = (a.w + b.w) * 0.5;
+          const isBornNow = sa > 0.01 && sa < 0.98;
+          const rgb = isBornNow
+            ? [245, 206, 126]
+            : (axis === 3 ? wToRGB(avgW * 0.6) : wToRGB(avgW * 1.15));
+
+          edgeItems.push({
+            a, b, z,
+            rgb,
+            width: isBornNow ? 2.1 : (axis === 3 ? 1.15 : 1.55),
+            alpha: (isBornNow ? 0.95 : (axis === 3 ? 0.55 * s4 : 0.86)) * clamp(sa * 2.5, 0.2, 1),
+            glowStrength: isBornNow ? 0.36 : 0.2
+          });
+        }
+        drawLuminousEdges(edgeItems);
+
+        // Progressive orthogonal dimensional axes (X, Y, Z, W) blooming as each dimension awakens
+        drawBloomingAxes([s1, s2, s3, s4], aXW, aYW, camYaw, camPitch, state.camDist, scale);
+
+        // Unique active vertices
+        const activeVerts = [];
+        for (let i = 0; i < 16; i++) {
+          let dup = false;
+          for (let k = 0; k < 4; k++) {
+            if (axisS[k] < 0.01 && TESSERACT.verts[i][k] > 0) { dup = true; break; }
+          }
+          if (!dup) activeVerts.push(proj[i]);
+        }
+        drawVertexPearls(activeVerts, lerp(5.2, 3.1, s4), 1);
+
+        // Floating axis dimension badge below the shape
+        drawSubtleStageLabel(
+          phase === 0 ? '0D  ·  POINT' :
+          phase === 1 ? '1D  ·  LINE SEGMENT' :
+          phase === 2 ? '2D  ·  SQUARE' :
+          phase === 3 ? '3D  ·  CUBE' :
+          '4D  ·  TESSERACT  (HYPERCUBE)',
+          0.78
+        );
+
+        audio.modulate(s4 * 0.65 + rot4Start * 0.35);
+      }
+
+      function drawBloomingAxes(sArr, aXW, aYW, camYaw, camPitch, camDist, scale) {
+        const origin = project4to2([0, 0, 0, 0], camYaw, camPitch, camDist);
+        const defs = [
+          { vec: [1, 0, 0, 0], label: 'X', s: sArr[0], color: 'rgba(243, 239, 230, 0.32)' },
+          { vec: [0, 1, 0, 0], label: 'Y', s: sArr[1], color: 'rgba(243, 239, 230, 0.32)' },
+          { vec: [0, 0, 1, 0], label: 'Z', s: sArr[2], color: 'rgba(243, 239, 230, 0.32)' },
+          { vec: [0, 0, 0, 1], label: 'W', s: sArr[3], color: 'rgba(232, 184, 99, 0.58)' }
+        ];
+        ctx.save();
+        ctx.font = `500 12px ${getComputedStyle(document.documentElement).getPropertyValue('--font-mono') || 'monospace'}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (let k = 0; k < 4; k++) {
+          const d = defs[k];
+          if (d.s < 0.02) continue;
+          const len = scale * 1.48 * d.s;
+          const posV = rotate4D([d.vec[0] * len, d.vec[1] * len, d.vec[2] * len, d.vec[3] * len], 0, 0, 0, aXW, aYW, 0);
+          const negV = rotate4D([-d.vec[0] * len, -d.vec[1] * len, -d.vec[2] * len, -d.vec[3] * len], 0, 0, 0, aXW, aYW, 0);
+          const pPos = project4to2(posV, camYaw, camPitch, camDist);
+          const pNeg = project4to2(negV, camYaw, camPitch, camDist);
+
+          ctx.strokeStyle = d.color;
+          ctx.lineWidth = k === 3 ? 1.25 : 0.85;
+          ctx.setLineDash(k === 3 ? [4, 4] : [2, 4]);
+          ctx.beginPath();
+          ctx.moveTo(pNeg.x, pNeg.y);
+          ctx.lineTo(pPos.x, pPos.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Label slightly beyond positive tip
+          const dx = pPos.x - origin.x, dy = pPos.y - origin.y;
+          const dl = Math.hypot(dx, dy) || 1;
+          const lx = pPos.x + (dx / dl) * 14;
+          const ly = pPos.y + (dy / dl) * 14;
+          ctx.fillStyle = k === 3 ? `rgba(232, 184, 99, ${(0.88 * d.s).toFixed(3)})` : `rgba(243, 239, 230, ${(0.52 * d.s).toFixed(3)})`;
+          ctx.fillText(d.label, lx, ly);
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT II: FLATLAND & HYPERPLANE CROSS-SECTION
+      // -----------------------------------------------------------------------
+      function renderAct2(progress, timeSec) {
+        const in3DPart = state.act2Mode === '3d' || (state.act2Mode === 'auto' && progress < 0.42);
+        const camYaw = 0.58 + timeSec * 0.14 + state.userYawOffset;
+        const camPitch = clamp(0.36 + state.userPitchOffset, -1.35, 1.35);
+
+        if (in3DPart) {
+          // PART A: 3D Cube passing corner-first through a 2D glass Flatland plane
+          const localP = state.act2Mode === 'auto' ? (progress / 0.42) : progress;
+          const yOffset = state.act2SliceManual
+            ? state.act2W * 0.92
+            : lerp(1.68, -1.68, easeInOutCubic(localP));
+
+          if (state.lastSubPhase !== 10) { state.lastSubPhase = 10; audio.chime(2); }
+
+          // Draw the 2D Flatland glass plane at y = 0
+          const ps = 2.05;
+          const planeCorners = [
+            project3to2([-ps, 0, -ps], camYaw, camPitch, state.camDist),
+            project3to2([ ps, 0, -ps], camYaw, camPitch, state.camDist),
+            project3to2([ ps, 0,  ps], camYaw, camPitch, state.camDist),
+            project3to2([-ps, 0,  ps], camYaw, camPitch, state.camDist)
+          ];
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(planeCorners[0].x, planeCorners[0].y);
+          for (let k = 1; k < 4; k++) ctx.lineTo(planeCorners[k].x, planeCorners[k].y);
+          ctx.closePath();
+          const pGrad = ctx.createLinearGradient(planeCorners[0].x, planeCorners[0].y, planeCorners[2].x, planeCorners[2].y);
+          pGrad.addColorStop(0, 'rgba(93, 201, 234, 0.06)');
+          pGrad.addColorStop(0.5, 'rgba(243, 239, 230, 0.09)');
+          pGrad.addColorStop(1, 'rgba(232, 184, 99, 0.06)');
+          ctx.fillStyle = pGrad;
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(243, 239, 230, 0.24)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+          ctx.restore();
+
+          // Build corner-first 3D cube shifted vertically by yOffset
+          const cubeScale = 0.88;
+          const cubeVerts3 = CUBE_VERTS.map(v => {
+            const o = orientCornerFirst3D(v);
+            return [o[0] * cubeScale, o[1] * cubeScale + yOffset, o[2] * cubeScale];
+          });
+          const cubeProj = cubeVerts3.map(v => project3to2(v, camYaw, camPitch, state.camDist, v[1] * 0.65));
+
+          // Ghost edges of the 3D cube (above = gold, below = cerulean)
+          const ghostEdges = CUBE_EDGES.map(([i, j]) => {
+            const a = cubeProj[i], b = cubeProj[j];
+            const midY = (cubeVerts3[i][1] + cubeVerts3[j][1]) * 0.5;
+            return {
+              a, b, z: (a.z + b.z) * 0.5,
+              rgb: midY >= 0 ? [232, 184, 99] : [93, 201, 234],
+              width: 1.0,
+              alpha: 0.34,
+              glow: false
+            };
+          });
+          drawLuminousEdges(ghostEdges);
+
+          // Exact 2D polygon cross-section on y = 0!
+          const slicePts3 = sliceCube3D(cubeVerts3, CUBE_EDGES, 0);
+          const sliceProj = slicePts3.map(p => project3to2(p, camYaw, camPitch, state.camDist, 0));
+
+          if (sliceProj.length >= 3) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(sliceProj[0].x, sliceProj[0].y);
+            for (let k = 1; k < sliceProj.length; k++) ctx.lineTo(sliceProj[k].x, sliceProj[k].y);
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(245, 224, 178, 0.28)';
+            ctx.fill();
+
+            // Glowing slice perimeter
+            ctx.strokeStyle = 'rgba(232, 184, 99, 0.38)';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            ctx.strokeStyle = '#fff9ee';
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+            ctx.restore();
+
+            drawVertexPearls(sliceProj, 3.6, 1, () => [246, 214, 145]);
+          }
+
+          drawSliceDepthGauge('Y', -yOffset / 1.68, slicePts3.length > 0);
+
+          const shapeName = slicePts3.length === 0 ? 'EMPTY PLANE' :
+            slicePts3.length === 3 ? 'TRIANGLE SLICE' :
+            slicePts3.length === 6 ? 'HEXAGON SLICE' : `${slicePts3.length}-GON SLICE`;
+
+          uiTelemetry.v = slicePts3.length;
+          uiTelemetry.e = slicePts3.length >= 3 ? slicePts3.length : 0;
+          uiTelemetry.f = slicePts3.length >= 3 ? 1 : 0;
+          uiTelemetry.c = 0;
+          uiTelemetry.caption = '<strong>Analogy · 3D Crossing 2D.</strong> A Flatlander only sees the glowing 2D cross-section — watching a triangle bloom into a hexagon, then vanish.';
+
+          drawSubtleStageLabel(`FLATLAND  (Y = 0)  ·  ${shapeName}`, 0.85);
+          audio.modulate(1 - Math.abs(yOffset) / 1.7);
+        } else {
+          // PART B: 4D Tesseract passing through our 3D Hyperplane (W = w0)
+          const localP = state.act2Mode === 'auto' ? ((progress - 0.42) / 0.58) : progress;
+          const maxW = state.act2Orient === 'corner' ? 1.56 : (state.act2Orient === 'edge' ? 1.18 : 0.88);
+          const w0 = state.act2SliceManual
+            ? state.act2W * maxW * 0.95
+            : lerp(-maxW, maxW, easeInOutCubic(localP));
+
+          if (state.lastSubPhase !== 11) { state.lastSubPhase = 11; audio.chime(4); }
+
+          // Subtle 3D reference horizon ring ("Our 3D Space")
+          draw3DSpaceRing(camYaw, camPitch, state.camDist, 1.58);
+
+          // Orient the 4D tesseract according to chosen slicing orientation
+          const scale = 0.74;
+          const oriented4 = TESSERACT.verts.map(v => {
+            let o;
+            if (state.act2Orient === 'corner') o = orientCornerFirst4D(v);
+            else if (state.act2Orient === 'edge') o = orientEdgeFirst4D(v);
+            else o = [v[0], v[1], v[2], v[3]];
+            // Allow gentle interactive 4D tilt via Shift+drag
+            o = rotate4D(o, 0, 0, 0, state.userXW, state.userYW, 0);
+            return [o[0] * scale, o[1] * scale, o[2] * scale, o[3] * scale];
+          });
+
+          // Optional ethereal 4D Ghost surrounding our 3D slice
+          if (state.act2ShowGhost) {
+            const ghostProj = oriented4.map(v => {
+              const shifted = [v[0], v[1], v[2], v[3] - w0];
+              return project4to2(shifted, camYaw, camPitch, state.camDist, 3.6);
+            });
+            const ghostEdges = TESSERACT.edges.map(([i, j]) => {
+              const a = ghostProj[i], b = ghostProj[j];
+              const avgW = (a.w + b.w) * 0.5;
+              return {
+                a, b, z: (a.z + b.z) * 0.5,
+                rgb: wToRGB(avgW * 0.8),
+                width: 0.8,
+                alpha: 0.16,
+                glow: false
+              };
+            });
+            drawLuminousEdges(ghostEdges);
+          }
+
+          // Compute exact 3D solid cross-section polyhedron at w = w0!
+          const slice = sliceTesseract4D(oriented4, w0);
+          const faceItems = [];
+          const edgeItems = [];
+          const uniqueVertMap = new Map();
+
+          for (const poly of slice.polys) {
+            const projPts = poly.pts.map(p => project3to2(p, camYaw, camPitch, state.camDist, 0));
+            const z = projPts.reduce((acc, p) => acc + p.z, 0) / projPts.length;
+
+            // Color gently shifts with w0 from cool cerulean (-W) -> ivory pearl (0) -> warm gold (+W)
+            const rgb = wToRGB((w0 / maxW) * 0.75);
+            faceItems.push({
+              pts: projPts,
+              z,
+              alpha: 0.24,
+              rgb,
+              rimAlpha: 0.35,
+              rimWidth: 0.9
+            });
+
+            const n = projPts.length;
+            for (let i = 0; i < n; i++) {
+              const a = projPts[i], b = projPts[(i + 1) % n];
+              const ia = poly.indices[i], ib = poly.indices[(i + 1) % n];
+              if (!uniqueVertMap.has(ia)) uniqueVertMap.set(ia, a);
+              edgeItems.push({
+                a, b, z: (a.z + b.z) * 0.5,
+                rgb: [250, 241, 224],
+                width: 1.75,
+                alpha: 0.9,
+                glowStrength: 0.25
+              });
+            }
+          }
+
+          // Floor shadow of the 3D cross-section
+          if (slice.polys.length > 0) {
+            const flatPts = [];
+            const flatEdges = [];
+            let offset = 0;
+            for (const poly of slice.polys) {
+              const n = poly.pts.length;
+              for (let i = 0; i < n; i++) {
+                flatPts.push({ p3: poly.pts[i], w: 0 });
+                flatEdges.push([offset + i, offset + ((i + 1) % n)]);
+              }
+              offset += n;
+            }
+            drawFloorShadow(flatPts, flatEdges, -1.42, camYaw, camPitch, state.camDist, 0.7);
+          }
+
+          drawGlassFaces(faceItems);
+          drawLuminousEdges(edgeItems);
+          drawVertexPearls(Array.from(uniqueVertMap.values()), 3.4, 1, () => [252, 232, 190]);
+          drawSliceDepthGauge('W', w0 / maxW, slice.vertCount > 0);
+
+          // Describe the exact 3D cross-section polyhedron currently visible!
+          let polyLabel = 'OUTSIDE 3D SPACE';
+          if (slice.vertCount === 4) polyLabel = 'REGULAR TETRAHEDRON';
+          else if (slice.vertCount === 6 && slice.polys.length === 8) polyLabel = 'REGULAR OCTAHEDRON';
+          else if (slice.vertCount === 12 && slice.polys.length === 8) polyLabel = 'TRUNCATED TETRAHEDRON';
+          else if (slice.vertCount === 8 && slice.polys.length === 6) polyLabel = '3D CUBE';
+          else if (slice.vertCount > 0) polyLabel = `3D POLYHEDRON (${slice.polys.length} FACES)`;
+
+          uiTelemetry.v = slice.vertCount;
+          uiTelemetry.e = slice.edgeCount;
+          uiTelemetry.f = slice.polys.length;
+          uiTelemetry.c = slice.polys.length >= 4 ? 1 : 0;
+          uiTelemetry.caption = state.act2Orient === 'corner'
+            ? '<strong>4D Crossing 3D.</strong> A corner-first tesseract enters our space as a <strong>tetrahedron</strong>, truncates into an <strong>octahedron</strong> at W = 0, then dissolves.'
+            : state.act2Orient === 'cell'
+            ? '<strong>Cell-First Crossing.</strong> A flat-aligned tesseract appears instantaneously as a full <strong>3D cube</strong>, lingers unchanged, then vanishes all at once.'
+            : '<strong>Edge-First Crossing.</strong> An edge-aligned tesseract blooms into a stretching <strong>triangular prism</strong> before contracting back into nothingness.';
+
+          drawSubtleStageLabel(`3D HYPERPLANE  (W = ${(w0 / scale).toFixed(2)})  ·  ${polyLabel}`, 0.9);
+          audio.modulate(clamp(1 - Math.abs(w0) / maxW, 0, 1));
+        }
+      }
+
+      // Vertical architectural slice gauge on the left margin in Act II
+      function drawSliceDepthGauge(axisLabel, normPos, intersecting) {
+        if (state.hudHidden || W < 560) return;
+        const x = 36;
+        const h = Math.min(200, H * 0.28);
+        const yMid = H * 0.52;
+        const yTop = yMid - h * 0.5;
+        const yBot = yMid + h * 0.5;
+        const markerY = clamp(yMid - normPos * (h * 0.5), yTop, yBot);
+
+        ctx.save();
+        // Vertical rail
+        const railGrad = ctx.createLinearGradient(0, yTop, 0, yBot);
+        railGrad.addColorStop(0, 'rgba(232, 184, 99, 0.55)');
+        railGrad.addColorStop(0.5, 'rgba(243, 239, 230, 0.3)');
+        railGrad.addColorStop(1, 'rgba(93, 201, 234, 0.55)');
+        ctx.strokeStyle = railGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(x, yBot);
+        ctx.stroke();
+
+        // Center tick (0)
+        ctx.strokeStyle = 'rgba(243, 239, 230, 0.32)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x - 6, yMid);
+        ctx.lineTo(x + 6, yMid);
+        ctx.stroke();
+
+        // Active slice dot
+        ctx.fillStyle = intersecting ? '#e8b863' : 'rgba(243, 239, 230, 0.45)';
+        ctx.beginPath();
+        ctx.arc(x, markerY, intersecting ? 4.5 : 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (intersecting) {
+          ctx.strokeStyle = 'rgba(232, 184, 99, 0.35)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(x, markerY, 9, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Labels
+        ctx.font = `500 12px ${getComputedStyle(document.documentElement).getPropertyValue('--font-mono') || 'monospace'}`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(232, 184, 99, 0.72)';
+        ctx.fillText(`+${axisLabel}`, x, yTop - 12);
+        ctx.fillStyle = 'rgba(93, 201, 234, 0.72)';
+        ctx.fillText(`-${axisLabel}`, x, yBot + 18);
+        ctx.restore();
+      }
+
+      function draw3DSpaceRing(camYaw, camPitch, camDist, radius) {
+        const segs = 72;
+        ctx.save();
+        ctx.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const ang = (i / segs) * Math.PI * 2;
+          const p = project3to2([Math.cos(ang) * radius, -1.42, Math.sin(ang) * radius], camYaw, camPitch, camDist);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = 'rgba(243, 239, 230, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT III: TRUE 4D ROTATION & THE INSIDE-OUT ILLUSION
+      // -----------------------------------------------------------------------
+      function renderAct3(progress, dt, timeSec) {
+        const isCliffordPhase = !state.act3Manual && progress >= 0.5;
+        const phase = isCliffordPhase ? 21 : 20;
+        if (phase !== state.lastSubPhase) {
+          state.lastSubPhase = phase;
+          audio.chime(isCliffordPhase ? 5 : 3);
+        }
+
+        if (!state.act3Manual) {
+          if (!isCliffordPhase) {
+            // Pure XW rotation so viewer tracks one golden cube passing through the center
+            state.rotAngles.xw += dt * 0.72;
+            state.rotAngles.xz += dt * 0.16;
+            state.rotAngles.yz = lerp(state.rotAngles.yz, 0, dt * 2);
+            state.rotAngles.yw = lerp(state.rotAngles.yw, 0, dt * 2);
+          } else {
+            // Clifford Isoclinic Double Rotation: XW and YZ at identical angular velocity!
+            const w = dt * 0.78;
+            state.rotAngles.xw += w;
+            state.rotAngles.yz += w;
+            state.rotAngles.xz += dt * 0.08;
+          }
+        } else {
+          state.rotAngles.xy += dt * state.rotSpeeds.xy;
+          state.rotAngles.xz += dt * state.rotSpeeds.xz;
+          state.rotAngles.yz += dt * state.rotSpeeds.yz;
+          state.rotAngles.xw += dt * state.rotSpeeds.xw;
+          state.rotAngles.yw += dt * state.rotSpeeds.yw;
+          state.rotAngles.zw += dt * state.rotSpeeds.zw;
+        }
+
+        const camYaw = 0.56 + state.userYawOffset;
+        const camPitch = clamp(0.32 + state.userPitchOffset, -1.35, 1.35);
+        const scale = 0.74;
+
+        const aXY = state.rotAngles.xy;
+        const aXZ = state.rotAngles.xz;
+        const aYZ = state.rotAngles.yz;
+        const aXW = state.rotAngles.xw + state.userXW;
+        const aYW = state.rotAngles.yw + state.userYW;
+        const aZW = state.rotAngles.zw;
+
+        const proj = TESSERACT.verts.map(v => {
+          const rv = rotate4D([v[0] * scale, v[1] * scale, v[2] * scale, v[3] * scale], aXY, aXZ, aYZ, aXW, aYW, aZW);
+          return project4to2(rv, camYaw, camPitch, state.camDist, state.d4);
+        });
+
+        // Record orbital trails for 4 representative vertices during Clifford / rotation motion
+        const trackedIndices = [0, 5, 10, 15];
+        if (state.act3Trails && (state.playing || state.act3Manual)) {
+          trackedIndices.forEach((vi, ti) => {
+            const tr = state.trails[ti];
+            const pt = proj[vi];
+            tr.push({ x: pt.x, y: pt.y, w: pt.w });
+            if (tr.length > 90) tr.shift();
+          });
+        }
+
+        // Draw orbital trails
+        if (state.act3Trails) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let ti = 0; ti < state.trails.length; ti++) {
+            const tr = state.trails[ti];
+            if (tr.length < 2) continue;
+            for (let k = 1; k < tr.length; k++) {
+              const frac = k / tr.length;
+              const rgb = wToRGB(tr[k].w * 1.1);
+              ctx.strokeStyle = rgbaStr(rgb, frac * 0.42);
+              ctx.lineWidth = 0.8 + frac * 1.6;
+              ctx.beginPath();
+              ctx.moveTo(tr[k - 1].x, tr[k - 1].y);
+              ctx.lineTo(tr[k].x, tr[k].y);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        drawFloorShadow(proj, TESSERACT.edges, -1.5, camYaw, camPitch, state.camDist, 0.65);
+
+        // Highlight opposite 3D cubic cells (+W gold cell & -W cerulean cell)
+        const faceItems = [];
+        for (const f of TESSERACT.faces) {
+          const pts = f.verts.map(i => proj[i]);
+          const z = pts.reduce((acc, p) => acc + p.z, 0) / 4;
+          const isPlusWCell = f.verts.every(vi => (vi & 8) === 8);
+          const isMinusWCell = f.verts.every(vi => (vi & 8) === 0);
+
+          if (state.act3HighlightCells && (isPlusWCell || isMinusWCell)) {
+            faceItems.push({
+              pts, z,
+              alpha: isPlusWCell ? 0.22 : 0.16,
+              rgb: isPlusWCell ? [238, 184, 88] : [86, 202, 236],
+              rimAlpha: isPlusWCell ? 0.45 : 0.32,
+              rimWidth: 1.0
+            });
+          } else {
+            const avgW = pts.reduce((acc, p) => acc + p.w, 0) / 4;
+            faceItems.push({
+              pts, z,
+              alpha: 0.032,
+              rgb: wToRGB(avgW * 0.9)
+            });
+          }
+        }
+        drawGlassFaces(faceItems);
+
+        // Edges
+        const edgeItems = TESSERACT.edges.map(([i, j, axis]) => {
+          const a = proj[i], b = proj[j];
+          const isPlusW = ((i & 8) === 8 && (j & 8) === 8);
+          const isMinusW = ((i & 8) === 0 && (j & 8) === 0);
+          let rgb, width = 1.35, alpha = 0.72;
+          if (state.act3HighlightCells && isPlusW) {
+            rgb = [245, 200, 114]; width = 2.0; alpha = 0.95;
+          } else if (state.act3HighlightCells && isMinusW) {
+            rgb = [110, 212, 242]; width = 1.75; alpha = 0.88;
+          } else {
+            rgb = wToRGB((a.w + b.w) * 0.5);
+            width = 1.1; alpha = 0.5;
+          }
+          return { a, b, z: (a.z + b.z) * 0.5, rgb, width, alpha };
+        });
+        drawLuminousEdges(edgeItems);
+        drawVertexPearls(proj, 3.2, 1);
+
+        uiTelemetry.v = 16; uiTelemetry.e = 32; uiTelemetry.f = 24; uiTelemetry.c = 8;
+        if (!state.act3Manual) {
+          if (!isCliffordPhase) {
+            uiTelemetry.caption = '<strong>Single-Plane XW Rotation.</strong> Follow the <span style="color:#e8b863">gold cube</span> and <span style="color:#5dc9ea">cerulean cube</span>: neither distorts — they simply trade places along W.';
+            drawSubtleStageLabel('PURE XW HYPER-ROTATION  ·  TRACKING OPPOSITE CUBIC CELLS', 0.85);
+          } else {
+            uiTelemetry.caption = '<strong>Clifford Double Rotation (XW + YZ).</strong> Unique to 4D: two perpendicular planes spin at once, carrying every vertex in linked circles with no fixed axis.';
+            drawSubtleStageLabel('CLIFFORD ISOCLINIC ROTATION  ·  XW + YZ SIMULTANEOUSLY', 0.85);
+          }
+        } else {
+          uiTelemetry.caption = '<strong>6-Plane Rotation Studio.</strong> Blend any of the six independent 4D rotation planes (XY, XZ, YZ, XW, YW, ZW) in real time.';
+          drawSubtleStageLabel('INTERACTIVE 6-PLANE 4D ROTATION MATRIX', 0.85);
+        }
+
+        audio.modulate(0.45 + 0.45 * Math.abs(Math.sin(aXW)));
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT IV: UNFOLDING THE HYPERCUBE (THE DALÍ CROSS)
+      // -----------------------------------------------------------------------
+      function renderAct4(progress, timeSec) {
+        // Choreography: 0-0.16 folded spin -> 0.16-0.25 align -> 0.25-0.62 unfold -> 0.62-0.84 admire cross -> 0.84-1.0 refold
+        let unfold, xwRot;
+        if (state.act4Manual) {
+          unfold = state.act4Unfold;
+          xwRot = (1 - unfold) * Math.sin(timeSec * 0.4) * 0.35 + state.userXW;
+        } else {
+          if (progress < 0.18) {
+            unfold = 0;
+            xwRot = lerp(0, 0.85, easeInOutCubic(progress / 0.18));
+          } else if (progress < 0.26) {
+            unfold = 0;
+            xwRot = lerp(0.85, 0, easeInOutCubic((progress - 0.18) / 0.08));
+          } else if (progress < 0.62) {
+            unfold = easeInOutCubic((progress - 0.26) / 0.36);
+            xwRot = 0;
+          } else if (progress < 0.84) {
+            unfold = 1;
+            xwRot = 0;
+          } else {
+            unfold = 1 - easeInOutCubic((progress - 0.84) / 0.16);
+            xwRot = 0;
+          }
+          state.act4Unfold = unfold;
+        }
+
+        const phase = unfold > 0.85 ? 32 : (unfold > 0.1 ? 31 : 30);
+        if (phase !== state.lastSubPhase) {
+          state.lastSubPhase = phase;
+          audio.chime(phase - 28);
+        }
+
+        const camYaw = 0.54 + timeSec * 0.22 + state.userYawOffset;
+        const camPitch = clamp(0.28 + Math.sin(timeSec * 0.3) * 0.08 + state.userPitchOffset, -1.35, 1.35);
+
+        const cells = buildUnfoldedTesseractCells(unfold, state.act4Sep * unfold);
+        const faceItems = [];
+        const edgeItems = [];
+        const allVertsForPearls = [];
+        const shadowVerts = [];
+        const shadowEdges = [];
+
+        // Subtle distinct warm-to-cool palette per cell so all 8 cubes are immediately legible
+        const cellPalettes = [
+          [243, 239, 230], // Base (-W): pearl
+          [236, 184, 96],  // +X: gold
+          [98, 202, 236],  // -X: cerulean
+          [238, 206, 146], // +Y: champagne
+          [134, 212, 224], // -Y: glacier
+          [224, 152, 108], // +Z: amber
+          [116, 184, 228], // -Z: azure
+          [238, 174, 84]   // Cap (+W): burnished gold
+        ];
+
+        let shadowOffset = 0;
+        for (let ci = 0; ci < cells.length; ci++) {
+          const cell = cells[ci];
+          const rgb = cellPalettes[ci];
+          const proj = cell.verts.map(v => {
+            const rv = rotate4D(v, 0, 0, 0, xwRot + state.userXW, state.userYW, 0);
+            return project4to2(rv, camYaw, camPitch, state.camDist + unfold * 0.65, state.d4 + unfold * 1.4);
+          });
+
+          for (const p of proj) {
+            allVertsForPearls.push({ p, rgb });
+            shadowVerts.push(p);
+          }
+
+          for (const fIdx of CUBE_FACES) {
+            const pts = fIdx.map(i => proj[i]);
+            const z = pts.reduce((acc, p) => acc + p.z, 0) / 4;
+            faceItems.push({
+              pts, z,
+              alpha: lerp(0.065, 0.19, unfold),
+              rgb,
+              rimAlpha: lerp(0.1, 0.32, unfold),
+              rimWidth: 0.8
+            });
+          }
+
+          for (const [i, j] of CUBE_EDGES) {
+            shadowEdges.push([shadowOffset + i, shadowOffset + j]);
+            const a = proj[i], b = proj[j];
+            edgeItems.push({
+              a, b, z: (a.z + b.z) * 0.5,
+              rgb,
+              width: lerp(1.2, 1.5, unfold),
+              alpha: lerp(0.65, 0.88, unfold),
+              glowStrength: 0.16
+            });
+          }
+          shadowOffset += 8;
+        }
+
+        drawFloorShadow(shadowVerts, shadowEdges, -1.68, camYaw, camPitch, state.camDist + unfold * 0.65, 0.6);
+        drawGlassFaces(faceItems);
+        drawLuminousEdges(edgeItems);
+        drawVertexPearls(
+          allVertsForPearls.map(x => x.p),
+          lerp(2.8, 2.2, unfold),
+          lerp(0.95, 0.65, unfold),
+          (_, idx) => allVertsForPearls[idx].rgb
+        );
+
+        uiTelemetry.v = unfold > 0.05 ? 64 : 16;
+        uiTelemetry.e = unfold > 0.05 ? 96 : 32;
+        uiTelemetry.f = unfold > 0.05 ? 48 : 24;
+        uiTelemetry.c = 8;
+
+        const pct = Math.round(unfold * 100);
+        uiTelemetry.caption = unfold < 0.08
+          ? '<strong>Folded in 4D.</strong> All eight cubic cells share every square face seamlessly — with no outer boundary.'
+          : unfold > 0.92
+          ? '<strong>The 3D Dalí Cross.</strong> Every one of the tesseract’s 8 cubic cells now lies completely flat inside our 3D space (W = 0).'
+          : '<strong>Rigid 4D Unfolding.</strong> Each 3D cube rotates 90° around a shared 2D square face from the 4th dimension into ours.';
+
+        drawSubtleStageLabel(`UNFOLD PROGRESS  ·  ${pct}%  (${pct < 5 ? '4D TESSERACT' : pct > 95 ? '3D DALÍ CROSS' : 'HINGING THROUGH W'})`, 0.85);
+        audio.modulate(unfold);
+      }
+
+      // -----------------------------------------------------------------------
+      // ACT V: REGULAR 4-POLYTOPES GALLERY & SANDBOX
+      // -----------------------------------------------------------------------
+      function renderAct5(progress, dt, timeSec) {
+        if (!state.act5ManualPoly) {
+          const autoIdx = Math.min(POLYTOPES.length - 1, Math.floor(progress * POLYTOPES.length));
+          if (autoIdx !== state.act5PolyIdx) {
+            state.act5PolyIdx = autoIdx;
+            audio.chime(autoIdx);
+            refreshActivePolyChips();
+          }
+        }
+
+        const poly = POLYTOPES[state.act5PolyIdx];
+        const speed = state.act5SpinMode === 'calm' ? 0.28 : 0.62;
+        state.act5Angle += dt * speed;
+
+        const aXW = state.act5Angle + state.userXW;
+        const aYZ = state.act5SpinMode === 'clifford' ? state.act5Angle : 0;
+        const aYW = (state.act5SpinMode === 'xw' ? 0 : state.act5Angle * 0.23) + state.userYW;
+        const aXZ = state.act5Angle * 0.18;
+
+        const camYaw = 0.48 + state.userYawOffset;
+        const camPitch = clamp(0.28 + state.userPitchOffset, -1.35, 1.35);
+
+        const proj = poly.verts.map(v => {
+          const sv = [v[0] * poly.scale, v[1] * poly.scale, v[2] * poly.scale, v[3] * poly.scale];
+          const rv = rotate4D(sv, 0, aXZ, aYZ, aXW, aYW, 0);
+          return project4to2(rv, camYaw, camPitch, state.camDist, state.d4, state.act5Proj);
+        });
+
+        if (!poly.isDense && !poly.isCurved) {
+          drawFloorShadow(proj, poly.edges, -1.55, camYaw, camPitch, state.camDist, 0.55);
+        }
+
+        // Faces
+        if (poly.faces && poly.faces.length) {
+          const faceItems = [];
+          for (const f of poly.faces) {
+            const pts = f.verts.map(i => proj[i]);
+            const z = pts.reduce((acc, p) => acc + p.z, 0) / pts.length;
+            const avgW = pts.reduce((acc, p) => acc + p.w, 0) / pts.length;
+            faceItems.push({
+              pts, z,
+              alpha: f.isRibbon ? 0.16 : (poly.faces.length > 40 ? 0.045 : 0.11),
+              rgb: wToRGB(avgW * 0.85),
+              rimAlpha: f.isRibbon ? 0.22 : 0
+            });
+          }
+          drawGlassFaces(faceItems);
+        }
+
+        // Edges
+        const edgeItems = poly.edges.map(([i, j, axis]) => {
+          const a = proj[i], b = proj[j];
+          const avgW = (a.w + b.w) * 0.5;
+          return {
+            a, b, z: (a.z + b.z) * 0.5,
+            rgb: wToRGB(avgW * 0.9),
+            width: poly.isDense ? 0.72 : (poly.isCurved ? 0.9 : 1.35),
+            alpha: poly.isDense ? 0.44 : (poly.isCurved ? 0.52 : 0.78),
+            glow: !poly.isDense && !poly.isCurved,
+            glowStrength: 0.18
+          };
+        });
+        drawLuminousEdges(edgeItems, poly.isDense || poly.isCurved);
+
+        if (!poly.isCurved) {
+          drawVertexPearls(proj, poly.isDense ? 2.1 : 3.2, poly.isDense ? 0.85 : 1);
+        }
+
+        uiTelemetry.v = poly.stats[0];
+        uiTelemetry.e = poly.stats[1];
+        uiTelemetry.f = poly.stats[2];
+        uiTelemetry.c = poly.stats[3];
+        uiTelemetry.caption = `<strong>${poly.name}.</strong> ${poly.subtitle}`;
+
+        const projLabel = state.act5Proj === 'stereographic' ? 'STEREOGRAPHIC S³' : '4D PERSPECTIVE';
+        drawSubtleStageLabel(`${poly.name.toUpperCase()}  ·  ${projLabel}`, 0.85);
+        audio.modulate(0.5 + 0.4 * Math.sin(aXW));
+      }
+
+      // Centered understated stage caption beneath the object
+      const elBottomStack = document.getElementById('bottom-stack');
+      function drawSubtleStageLabel(text, alpha = 0.8) {
+        if (state.hudHidden) return;
+        let yPos = H - (state.controlsOpen ? 215 : 122);
+        if (elBottomStack && elBottomStack.getBoundingClientRect) {
+          const rect = elBottomStack.getBoundingClientRect();
+          if (rect.top > 0) yPos = rect.top - 16;
+        }
+        if (yPos < 160) return;
+        ctx.save();
+        const fontSize = W < 480 ? 11 : 12;
+        ctx.font = `500 ${fontSize}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-mono') || 'monospace'}`;
+        ctx.textAlign = 'center';
+        ctx.letterSpacing = W < 480 ? '0.08em' : '0.14em';
+        ctx.fillStyle = `rgba(243, 239, 230, ${(0.5 * alpha).toFixed(3)})`;
+        ctx.fillText(text, W * 0.5, yPos);
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 11. UI SYNCHRONIZATION & CONTEXTUAL STUDIO CONTROLS
+      // =========================================================================
+
+      const elKickerNum = document.getElementById('act-kicker-num');
+      const elKickerSub = document.getElementById('act-kicker-sub');
+      const elTitle = document.getElementById('act-title');
+      const elCaption = document.getElementById('act-caption');
+      const elMVert = document.getElementById('m-vert');
+      const elMEdge = document.getElementById('m-edge');
+      const elMFace = document.getElementById('m-face');
+      const elMCell = document.getElementById('m-cell');
+      const elFill = document.getElementById('scrubber-fill');
+      const elThumb = document.getElementById('scrubber-thumb');
+      const elContextPanel = document.getElementById('context-panel');
+      const actTabButtons = Array.from(document.querySelectorAll('.act-tab'));
+
+      let lastRenderedCaption = '';
+
+      function syncNarrativeUI() {
+        elMVert.textContent = uiTelemetry.v;
+        elMEdge.textContent = uiTelemetry.e;
+        elMFace.textContent = uiTelemetry.f;
+        elMCell.textContent = uiTelemetry.c;
+
+        if (uiTelemetry.caption && uiTelemetry.caption !== lastRenderedCaption) {
+          lastRenderedCaption = uiTelemetry.caption;
+          elCaption.innerHTML = uiTelemetry.caption;
+        }
+      }
+
+      function setAct(actIndex, resetTime = true) {
+        state.act = clamp(actIndex, 0, ACTS.length - 1);
+        if (resetTime) state.actTime = 0;
+        state.lastSubPhase = -1;
+        state.trails = [[], [], [], []];
+
+        const meta = ACTS[state.act];
+        elKickerNum.textContent = meta.roman;
+        elKickerSub.textContent = meta.sub;
+        elTitle.textContent = meta.title;
+
+        actTabButtons.forEach((btn, idx) => {
+          const active = idx === state.act;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        });
+
+        buildContextPanel();
+      }
+
+      function refreshActivePolyChips() {
+        const chips = elContextPanel.querySelectorAll('[data-poly]');
+        chips.forEach(ch => {
+          ch.classList.toggle('selected', Number(ch.dataset.poly) === state.act5PolyIdx);
+        });
+      }
+
+      function buildContextPanel() {
+        elContextPanel.innerHTML = '';
+
+        if (state.act === 0) {
+          elContextPanel.innerHTML = `
+            <div class="panel-row">
+              <div class="slider-group">
+                <label>4D Focal</label>
+                <input id="ctrl-d4" type="range" min="2.0" max="6.0" step="0.05" value="${state.d4}" />
+                <span class="val-readout" id="val-d4">${state.d4.toFixed(2)}</span>
+              </div>
+              <div class="chip-row">
+                <button class="chip" data-jump="0.05">0D Point</button>
+                <button class="chip" data-jump="0.26">1D Line</button>
+                <button class="chip" data-jump="0.44">2D Square</button>
+                <button class="chip" data-jump="0.64">3D Cube</button>
+                <button class="chip" data-jump="0.88">4D Tesseract</button>
+              </div>
+            </div>
+          `;
+          elContextPanel.querySelector('#ctrl-d4').addEventListener('input', (e) => {
+            state.d4 = parseFloat(e.target.value);
+            elContextPanel.querySelector('#val-d4').textContent = state.d4.toFixed(2);
+          });
+          elContextPanel.querySelectorAll('[data-jump]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.actTime = parseFloat(btn.dataset.jump) * ACTS[0].duration;
+            });
+          });
+        } else if (state.act === 1) {
+          elContextPanel.innerHTML = `
+            <div class="panel-row">
+              <div class="chip-row">
+                <button class="chip ${state.act2Mode === 'auto' ? 'selected' : ''}" data-a2mode="auto">Auto Film</button>
+                <button class="chip ${state.act2Mode === '3d' ? 'selected' : ''}" data-a2mode="3d">3D &rarr; 2D Plane</button>
+                <button class="chip ${state.act2Mode === '4d' ? 'selected' : ''}" data-a2mode="4d">4D &rarr; 3D Space</button>
+              </div>
+              <div class="chip-row">
+                <button class="chip ${state.act2Orient === 'corner' ? 'selected' : ''}" data-a2ori="corner">Corner-First</button>
+                <button class="chip ${state.act2Orient === 'edge' ? 'selected' : ''}" data-a2ori="edge">Edge-First</button>
+                <button class="chip ${state.act2Orient === 'cell' ? 'selected' : ''}" data-a2ori="cell">Cell-First</button>
+                <button class="chip ${state.act2ShowGhost ? 'selected' : ''}" id="ctrl-ghost">4D Ghost</button>
+              </div>
+            </div>
+            <div class="panel-row">
+              <div class="slider-group">
+                <label>W-Slice</label>
+                <input id="ctrl-wslice" type="range" min="-1" max="1" step="0.005" value="${state.act2W}" />
+                <span class="val-readout" id="val-wslice">${state.act2SliceManual ? state.act2W.toFixed(2) : 'Auto'}</span>
+              </div>
+              <button class="chip" id="ctrl-wauto">Resume Sweep</button>
+            </div>
+          `;
+          elContextPanel.querySelectorAll('[data-a2mode]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.act2Mode = btn.dataset.a2mode;
+              buildContextPanel();
+            });
+          });
+          elContextPanel.querySelectorAll('[data-a2ori]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.act2Orient = btn.dataset.a2ori;
+              if (state.act2Mode === '3d') state.act2Mode = '4d';
+              buildContextPanel();
+            });
+          });
+          elContextPanel.querySelector('#ctrl-ghost').addEventListener('click', () => {
+            state.act2ShowGhost = !state.act2ShowGhost;
+            buildContextPanel();
+          });
+          elContextPanel.querySelector('#ctrl-wslice').addEventListener('input', (e) => {
+            state.act2SliceManual = true;
+            state.act2W = parseFloat(e.target.value);
+            elContextPanel.querySelector('#val-wslice').textContent = state.act2W.toFixed(2);
+          });
+          elContextPanel.querySelector('#ctrl-wauto').addEventListener('click', () => {
+            state.act2SliceManual = false;
+            elContextPanel.querySelector('#val-wslice').textContent = 'Auto';
+          });
+        } else if (state.act === 2) {
+          const planes = ['xw', 'yw', 'zw', 'xy', 'xz', 'yz'];
+          elContextPanel.innerHTML = `
+            <div class="panel-row">
+              <div class="chip-row">
+                <button class="chip ${!state.act3Manual ? 'selected' : ''}" id="p3-auto">Choreography</button>
+                <button class="chip" id="p3-xw">Pure XW</button>
+                <button class="chip" id="p3-clifford">Clifford Double</button>
+                <button class="chip" id="p3-zero">Freeze</button>
+              </div>
+              <div class="chip-row">
+                <button class="chip ${state.act3HighlightCells ? 'selected' : ''}" id="p3-cells">Opposite Cells</button>
+                <button class="chip ${state.act3Trails ? 'selected' : ''}" id="p3-trails">Orbital Trails</button>
+              </div>
+            </div>
+            <div class="plane-grid">
+              ${planes.map(pl => `
+                <div class="slider-group" style="min-width:110px;">
+                  <label>${pl.toUpperCase()}</label>
+                  <input data-plane="${pl}" type="range" min="-1.5" max="1.5" step="0.05" value="${state.rotSpeeds[pl]}" />
+                  <span class="val-readout" id="val-${pl}">${state.rotSpeeds[pl].toFixed(2)}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          elContextPanel.querySelector('#p3-auto').addEventListener('click', () => {
+            state.act3Manual = false;
+            buildContextPanel();
+          });
+          elContextPanel.querySelector('#p3-xw').addEventListener('click', () => {
+            state.act3Manual = true;
+            state.rotSpeeds = { xy: 0, xz: 0.12, yz: 0, xw: 0.75, yw: 0, zw: 0 };
+            buildContextPanel();
+          });
+          elContextPanel.querySelector('#p3-clifford').addEventListener('click', () => {
+            state.act3Manual = true;
+            state.rotSpeeds = { xy: 0, xz: 0.08, yz: 0.78, xw: 0.78, yw: 0, zw: 0 };
+            buildContextPanel();
+          });
+          elContextPanel.querySelector('#p3-zero').addEventListener('click', () => {
+            state.act3Manual = true;
+            state.rotSpeeds = { xy: 0, xz: 0, yz: 0, xw: 0, yw: 0, zw: 0 };
+            buildContextPanel();
+          });
+          elContextPanel.querySelector('#p3-cells').addEventListener('click', () => {
+            state.act3HighlightCells = !state.act3HighlightCells;
+            buildContextPanel();
+          });
+          elContextPanel.querySelector('#p3-trails').addEventListener('click', () => {
+            state.act3Trails = !state.act3Trails;
+            if (!state.act3Trails) state.trails = [[], [], [], []];
+            buildContextPanel();
+          });
+          elContextPanel.querySelectorAll('[data-plane]').forEach(inp => {
+            inp.addEventListener('input', (e) => {
+              state.act3Manual = true;
+              const pl = e.target.dataset.plane;
+              state.rotSpeeds[pl] = parseFloat(e.target.value);
+              elContextPanel.querySelector(`#val-${pl}`).textContent = state.rotSpeeds[pl].toFixed(2);
+              elContextPanel.querySelector('#p3-auto').classList.remove('selected');
+            });
+          });
+        } else if (state.act === 3) {
+          elContextPanel.innerHTML = `
+            <div class="panel-row">
+              <div class="slider-group">
+                <label>Unfold</label>
+                <input id="ctrl-unfold" type="range" min="0" max="1" step="0.005" value="${state.act4Unfold}" />
+                <span class="val-readout" id="val-unfold">${Math.round(state.act4Unfold * 100)}%</span>
+              </div>
+              <div class="slider-group">
+                <label>Cell Gap</label>
+                <input id="ctrl-sep" type="range" min="0" max="0.22" step="0.005" value="${state.act4Sep}" />
+                <span class="val-readout" id="val-sep">${state.act4Sep.toFixed(2)}</span>
+              </div>
+              <button class="chip" id="ctrl-unfold-auto">Auto-Cycle</button>
+            </div>
+          `;
+          elContextPanel.querySelector('#ctrl-unfold').addEventListener('input', (e) => {
+            state.act4Manual = true;
+            state.act4Unfold = parseFloat(e.target.value);
+            elContextPanel.querySelector('#val-unfold').textContent = `${Math.round(state.act4Unfold * 100)}%`;
+          });
+          elContextPanel.querySelector('#ctrl-sep').addEventListener('input', (e) => {
+            state.act4Sep = parseFloat(e.target.value);
+            elContextPanel.querySelector('#val-sep').textContent = state.act4Sep.toFixed(2);
+          });
+          elContextPanel.querySelector('#ctrl-unfold-auto').addEventListener('click', () => {
+            state.act4Manual = false;
+          });
+        } else if (state.act === 4) {
+          elContextPanel.innerHTML = `
+            <div class="panel-row">
+              <div class="chip-row">
+                ${POLYTOPES.map((p, idx) => `
+                  <button class="chip ${idx === state.act5PolyIdx ? 'selected' : ''}" data-poly="${idx}">
+                    ${p.name.split(' (')[0]}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="panel-row">
+              <div class="chip-row">
+                <button class="chip ${state.act5Proj === 'perspective' ? 'selected' : ''}" data-proj="perspective">4D Perspective</button>
+                <button class="chip ${state.act5Proj === 'stereographic' ? 'selected' : ''}" data-proj="stereographic">Stereographic S³</button>
+              </div>
+              <div class="chip-row">
+                <button class="chip ${state.act5SpinMode === 'clifford' ? 'selected' : ''}" data-spin="clifford">Clifford Spin</button>
+                <button class="chip ${state.act5SpinMode === 'xw' ? 'selected' : ''}" data-spin="xw">Pure XW</button>
+                <button class="chip ${state.act5SpinMode === 'calm' ? 'selected' : ''}" data-spin="calm">Meditative</button>
+              </div>
+            </div>
+          `;
+          elContextPanel.querySelectorAll('[data-poly]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.act5ManualPoly = true;
+              state.act5PolyIdx = Number(btn.dataset.poly);
+              audio.chime(state.act5PolyIdx);
+              refreshActivePolyChips();
+            });
+          });
+          elContextPanel.querySelectorAll('[data-proj]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.act5Proj = btn.dataset.proj;
+              buildContextPanel();
+            });
+          });
+          elContextPanel.querySelectorAll('[data-spin]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              state.act5SpinMode = btn.dataset.spin;
+              buildContextPanel();
+            });
+          });
+        }
+      }
+
+      // =========================================================================
+      // 12. EVENT HANDLERS (INTERACTION, SCRUBBING, KEYBOARD)
+      // =========================================================================
+
+      const btnPlay = document.getElementById('btn-play');
+      const iconPlay = document.getElementById('icon-play');
+      const iconPause = document.getElementById('icon-pause');
+      const btnDragMode = document.getElementById('btn-drag-mode');
+      const dragModeLabel = document.getElementById('drag-mode-label');
+      const btnControls = document.getElementById('btn-controls');
+      const btnSound = document.getElementById('btn-sound');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const btnHideHud = document.getElementById('btn-hide-hud');
+      const btnShowHud = document.getElementById('btn-show-hud');
+      const btnCinemaStart = document.getElementById('btn-cinema-start');
+      const btnAutoAdvance = document.getElementById('btn-auto-advance');
+      const hud = document.getElementById('hud');
+
+      let touch4DMode = false;
+
+      function updatePlayIcon() {
+        iconPause.style.display = state.playing ? 'block' : 'none';
+        iconPlay.style.display = state.playing ? 'none' : 'block';
+      }
+
+      function syncSoundIcons(on) {
+        btnSound.classList.toggle('active', on);
+        document.getElementById('icon-sound-on').style.display = on ? 'block' : 'none';
+        document.getElementById('icon-sound-off').style.display = on ? 'none' : 'block';
+      }
+
+      function toggleNativeFullscreen() {
+        const doc = document;
+        const root = doc.documentElement;
+        const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement;
+        if (!fsEl) {
+          const req = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (req) {
+            Promise.resolve(req.call(root)).catch(() => {
+              // iOS Safari fallback: enter clean borderless Cinema Mode
+              setHudHidden(true);
+            });
+          } else {
+            setHudHidden(true);
+          }
+        } else {
+          const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
+          if (exit) Promise.resolve(exit.call(doc)).catch(() => {});
+        }
+      }
+
+      function syncFullscreenState() {
+        const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        btnFullscreen.classList.toggle('active', active);
+        setTimeout(resize, 80);
+      }
+      document.addEventListener('fullscreenchange', syncFullscreenState);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenState);
+
+      btnPlay.addEventListener('click', () => {
+        state.playing = !state.playing;
+        updatePlayIcon();
+      });
+
+      btnDragMode.addEventListener('click', () => {
+        touch4DMode = !touch4DMode;
+        btnDragMode.classList.toggle('active', touch4DMode);
+        dragModeLabel.textContent = touch4DMode ? '4D Drag' : '3D Drag';
+      });
+
+      btnControls.addEventListener('click', () => {
+        state.controlsOpen = !state.controlsOpen;
+        elContextPanel.classList.toggle('open', state.controlsOpen);
+        btnControls.classList.toggle('active', state.controlsOpen);
+        if (btnCinemaStart) btnCinemaStart.classList.add('dismissed');
+      });
+
+      btnSound.addEventListener('click', () => {
+        const on = audio.toggle();
+        syncSoundIcons(on);
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        toggleNativeFullscreen();
+        if (btnCinemaStart) btnCinemaStart.classList.add('dismissed');
+      });
+
+      if (btnCinemaStart) {
+        btnCinemaStart.addEventListener('click', () => {
+          if (!audio.enabled) {
+            audio.start();
+            syncSoundIcons(true);
+          }
+          toggleNativeFullscreen();
+          btnCinemaStart.classList.add('dismissed');
+        });
+        setTimeout(() => {
+          btnCinemaStart.classList.add('dismissed');
+        }, 8500);
+      }
+
+      function setHudHidden(hidden) {
+        state.hudHidden = hidden;
+        hud.classList.toggle('hud-hidden', hidden);
+      }
+
+      btnHideHud.addEventListener('click', () => setHudHidden(true));
+      btnShowHud.addEventListener('click', () => setHudHidden(false));
+
+      btnAutoAdvance.classList.add('active');
+      btnAutoAdvance.addEventListener('click', () => {
+        state.autoAdvance = !state.autoAdvance;
+        btnAutoAdvance.classList.toggle('active', state.autoAdvance);
+        document.getElementById('auto-advance-label').textContent = state.autoAdvance ? 'Auto-Film' : 'Loop Act';
+      });
+
+      actTabButtons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => setAct(idx, true));
+      });
+
+      // Timeline scrubber drag
+      const scrubberTrack = document.getElementById('scrubber-track');
+      let scrubbing = false;
+      function scrubToClientX(clientX) {
+        const rect = scrubberTrack.getBoundingClientRect();
+        const frac = clamp((clientX - rect.left) / rect.width, 0, 0.999);
+        state.actTime = frac * ACTS[state.act].duration;
+        if (state.act === 3) state.act4Manual = false;
+        if (state.act === 1) state.act2SliceManual = false;
+      }
+      scrubberTrack.addEventListener('pointerdown', (e) => {
+        scrubbing = true;
+        scrubberTrack.setPointerCapture(e.pointerId);
+        scrubToClientX(e.clientX);
+      });
+      scrubberTrack.addEventListener('pointermove', (e) => {
+        if (scrubbing) scrubToClientX(e.clientX);
+      });
+      scrubberTrack.addEventListener('pointerup', () => { scrubbing = false; });
+
+      // Direct 3D Orbit, 4D Rotation (Shift+drag / Right-drag / 4D Drag toggle),
+      // 2-Finger Pinch-to-Zoom, and Double-Tap Cinema Mode
+      const activePointers = new Map();
+      let dragging = false;
+      let drag4D = false;
+      let lastX = 0, lastY = 0;
+      let lastPinchDist = 0;
+      let velYaw = 0, velPitch = 0, velXW = 0, velYW = 0;
+      let lastTapTime = 0;
+      let pointerMovedDist = 0;
+
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
+      canvas.addEventListener('pointerdown', (e) => {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        canvas.setPointerCapture(e.pointerId);
+        pointerMovedDist = 0;
+        if (activePointers.size === 1) {
+          dragging = true;
+          drag4D = touch4DMode || e.shiftKey || e.button === 2;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        } else if (activePointers.size === 2) {
+          dragging = false;
+          const pts = Array.from(activePointers.values());
+          lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (lastPinchDist > 0) {
+            const delta = lastPinchDist - dist;
+            state.targetDist = clamp(state.targetDist + delta * 0.012, 2.5, 7.2);
+          }
+          lastPinchDist = dist;
+          return;
+        }
+
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        pointerMovedDist += Math.hypot(dx, dy);
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (drag4D || e.shiftKey) {
+          velXW = dx * 0.008;
+          velYW = dy * 0.008;
+          state.userXW += velXW;
+          state.userYW += velYW;
+        } else {
+          velYaw = dx * 0.007;
+          velPitch = dy * 0.007;
+          state.userYawOffset += velYaw;
+          state.userPitchOffset = clamp(state.userPitchOffset + velPitch, -1.4, 1.4);
+        }
+      });
+      function endPointer(e) {
+        const wasSingle = activePointers.size === 1;
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) lastPinchDist = 0;
+        if (activePointers.size === 0) {
+          dragging = false;
+          // Double-tap on canvas toggles Cinema Mode
+          if (wasSingle && pointerMovedDist < 10) {
+            const now = performance.now();
+            if (now - lastTapTime < 320) {
+              setHudHidden(!state.hudHidden);
+              lastTapTime = 0;
+            } else {
+              lastTapTime = now;
+            }
+          }
+        }
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.targetDist = clamp(state.targetDist + e.deltaY * 0.0028, 2.5, 7.2);
+      }, { passive: false });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          state.playing = !state.playing;
+          updatePlayIcon();
+        } else if (e.key >= '1' && e.key <= '5') {
+          setAct(Number(e.key) - 1, true);
+        } else if (e.key === 'ArrowRight') {
+          setAct((state.act + 1) % ACTS.length, true);
+        } else if (e.key === 'ArrowLeft') {
+          setAct((state.act - 1 + ACTS.length) % ACTS.length, true);
+        } else if (e.key.toLowerCase() === 'h') {
+          setHudHidden(!state.hudHidden);
+        } else if (e.key.toLowerCase() === 'f') {
+          toggleNativeFullscreen();
+        } else if (e.key.toLowerCase() === 'c') {
+          btnControls.click();
+        }
+      });
+
+      // =========================================================================
+      // 13. MAIN ANIMATION LOOP (60FPS)
+      // =========================================================================
+
+      setAct(0, true);
+      let prevTime = performance.now();
+
+      function frame(now) {
+        const dt = Math.min((now - prevTime) / 1000, 0.05);
+        prevTime = now;
+        const timeSec = now * 0.001;
+
+        // Smooth camera zoom & inertial damping
+        state.camDist = lerp(state.camDist, state.targetDist, 1 - Math.exp(-dt * 8));
+        if (!dragging) {
+          velYaw *= Math.exp(-dt * 6);
+          velPitch *= Math.exp(-dt * 6);
+          velXW *= Math.exp(-dt * 6);
+          velYW *= Math.exp(-dt * 6);
+          state.userYawOffset += velYaw;
+          state.userPitchOffset = clamp(state.userPitchOffset + velPitch, -1.4, 1.4);
+          state.userXW += velXW;
+          state.userYW += velYW;
+        }
+
+        // Advance act timeline
+        const dur = ACTS[state.act].duration;
+        if (state.playing && !scrubbing) {
+          state.actTime += dt;
+          if (state.actTime >= dur) {
+            if (state.autoAdvance) {
+              setAct((state.act + 1) % ACTS.length, true);
+            } else {
+              state.actTime = state.actTime % dur;
+            }
+          }
+        }
+        const progress = clamp(state.actTime / ACTS[state.act].duration, 0, 1);
+
+        // Update scrubber UI
+        const pctStr = `${(progress * 100).toFixed(2)}%`;
+        elFill.style.width = pctStr;
+        elThumb.style.left = pctStr;
+
+        // Render background + active Act
+        drawBackground(timeSec);
+
+        if (state.act === 0) renderAct1(progress, timeSec);
+        else if (state.act === 1) renderAct2(progress, timeSec);
+        else if (state.act === 2) renderAct3(progress, state.playing ? dt : 0, timeSec);
+        else if (state.act === 3) renderAct4(progress, timeSec);
+        else renderAct5(progress, state.playing ? dt : 0, timeSec);
+
+        // Live-sync Act IV unfold slider if open during auto-cycle
+        if (state.act === 3 && state.controlsOpen && !state.act4Manual) {
+          const inp = document.getElementById('ctrl-unfold');
+          const lbl = document.getElementById('val-unfold');
+          if (inp && lbl) {
+            inp.value = state.act4Unfold.toFixed(3);
+            lbl.textContent = `${Math.round(state.act4Unfold * 100)}%`;
+          }
+        }
+
+        syncNarrativeUI();
+        requestAnimationFrame(frame);
+      }
+
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
